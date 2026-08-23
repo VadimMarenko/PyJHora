@@ -319,7 +319,7 @@ class Horoscope():
         planet_positions = charts.divisional_chart(jd, place, 
                                             divisional_chart_factor=dhasavarga_factor,chart_method=chart_method,
                                             years=self.years,months=self.months,sixty_hours=self.sixty_hours,
-                                            calculation_type='drik',pravesha_type=self.pravesha_type,
+                                            calculation_type=self.calculation_type,pravesha_type=self.pravesha_type,
                                             base_rasi=base_rasi,count_from_end_of_sign=count_from_end_of_sign,
                                             dhasa_progression_correction=dhasa_progression_correction,
                                             exclude_non_planets=False)

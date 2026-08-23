@@ -117,7 +117,15 @@ def rasi_chart(jd_at_dob,place_as_tuple,years=1,months=1,sixty_hours=1
         jd_years = utils.julian_day_number(tp_date_new, birth_time)
     if calculation_type.lower()=='ss':
         from jhora.panchanga import surya_sidhantha
-        return surya_sidhantha.planet_positions(jd_years, place_as_tuple)
+        planet_positions = surya_sidhantha.planet_positions(jd_years, place_as_tuple)
+        """ SS-асцендент (ascendant_new) — відомий TODO, дає Ar замість реального.
+            Замінюємо на drik-асцендент (Swiss Ephemeris у поточній айанамші).
+            Позиції планет лишаються SS. """
+        asc_constellation, asc_longitude, _, _ = drik.ascendant(
+            jd_years, place_as_tuple,
+            dhasa_progression_correction=dhasa_progression_correction)
+        planet_positions[0] = [const._ascendant_symbol, (asc_constellation, asc_longitude)]
+        return planet_positions
     ascendant_index = const._ascendant_symbol
     " Get Ascendant information"
     ascendant_constellation, ascendant_longitude, _, _ = drik.ascendant(jd_years,place_as_tuple,
@@ -1731,7 +1739,8 @@ def divisional_chart(jd_at_dob,place_as_tuple,divisional_chart_factor=1,
         planet_positions_in_rasi = chart_element_rasi_positions(
             jd_for_chart,
             place_as_tuple,
-            star_position_from_moon=star_position_from_moon
+            star_position_from_moon=star_position_from_moon,
+            calculation_type=calculation_type,
         )
 
     return divisional_positions_from_rasi_positions(
@@ -3343,6 +3352,7 @@ def chart_element_rasi_positions(
         jd,
         place,
         star_position_from_moon=1,
+        calculation_type='drik',
     ):
     """
     Get D1/Rasi source positions for all chart elements.
@@ -3384,7 +3394,22 @@ def chart_element_rasi_positions(
 
     pp_rasi = []
 
+    ss_map = None
+    if calculation_type.lower() == 'ss':
+        """ Для Surya Siddhanta головні планети й асцендент беруться з SS-модуля,
+            решта елементів (спеціальні лагни, упаграхи, спхути) — з drik
+            у поточній (SURYASIDDHANTA) айанамші. """
+        from jhora.panchanga import surya_sidhantha
+        ss_pp = surya_sidhantha.planet_positions(jd, place)
+        ss_map = {p: [h, long] for p, [h, long] in ss_pp}
+        asc_constellation, asc_longitude, _, _ = drik.ascendant(jd, place)
+        ss_map[const._ascendant_symbol] = [asc_constellation, asc_longitude]
+
     for element in clean_element_list:
+        if ss_map is not None and element in ss_map:
+            rasi, longitude_in_rasi = ss_map[element]
+            pp_rasi.append([element, [rasi, longitude_in_rasi]])
+            continue
         abs_long = get_chart_element_longitude(
             jd,
             place,

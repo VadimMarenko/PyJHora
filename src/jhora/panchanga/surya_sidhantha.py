@@ -48,14 +48,15 @@ def _manda_periphery(planet):
         return float(mp), float(mp)
     return float(mp[0]), float(mp[1])
 def kali_ahargana(jd):
-    """ TODO: CHECK: Should this be int or float? """
-    kad = int(jd - const.mahabharatha_tithi_julian_day) # (jd - 588466)
-    wday = int(kad) % 7
-    wdayjd = drik.civil_weekday(jd)   # drik.vaara тепер вимагає place; для ахаргани потрібен просто день тижня
-    winc = (wdayjd - 5 - wday)
-    wdayc = (wday + winc + 5) % 7
-    assert wdayc==wdayjd
-    return kad+winc
+    """ Kali Ahargana: кількість днів від початку Калі-юги.
+        Авторський коментар: (jd - 588466), що відповідає калібруванню констант
+        (збіг із книгою Балачандри Рао до секунд на опівденних датах).
+        Поправка дня тижня (winc) давала стрибки ахаргани на ±7 днів
+        (wrap mod 7: wdayjd - wday = +4 або -3 залежно від дня тижня) →
+        Місяць з'їжджав на ~92°, Сонце на ~6° на частині дат.
+        int(jd - 588465.5) = int(jd - 588466) на опівдні (калібрування збережено),
+        але стабільне протягом цивільного дня (без стрибка на 12:00 UT). """
+    return int(jd - const.mahabharatha_tithi_julian_day - 0.5)  # = int(jd - 588465.5)
 def _mean_solar_longitude(jd):
     mean_daily_motion_sun_at_kali = const.mean_revolutions_sun_kali / const.civil_days_in_mahayuga * 360
     kan = kali_ahargana(jd)

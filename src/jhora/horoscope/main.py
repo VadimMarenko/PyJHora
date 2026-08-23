@@ -316,7 +316,7 @@ class Horoscope():
         planet_positions = charts.divisional_chart(jd, place, 
                                             divisional_chart_factor=dhasavarga_factor,chart_method=chart_method,
                                             years=self.years,months=self.months,sixty_hours=self.sixty_hours,
-                                            calculation_type='drik',pravesha_type=self.pravesha_type,
+                                            calculation_type=self.calculation_type,pravesha_type=self.pravesha_type,
                                             base_rasi=base_rasi,count_from_end_of_sign=count_from_end_of_sign)
         ascendant_navamsa = planet_positions[0][1]
         asc_house = ascendant_navamsa[0]
@@ -680,7 +680,9 @@ class Horoscope():
             retrograde depends on return types of planet positions
         """
         if self.calculation_type=='ss':
-            planet_positions = surya_sidhantha.planet_positions(jd, place)
+            planet_positions = charts.rasi_chart(jd, place, years=self.years,months=self.months,
+                                                 sixty_hours=self.sixty_hours,pravesha_type=self.pravesha_type,
+                                                 calculation_type='ss')
         else:
             planet_positions = charts.rasi_chart(jd, place, years=self.years,months=self.months,
                                                  sixty_hours=self.sixty_hours,pravesha_type=self.pravesha_type)
