@@ -4152,9 +4152,9 @@ class ChartTabbed(QWidget):
         return result
     def _get_tab_chart_prefix(self):
         _chart_title_separator = ' '; tab_str=''
-        if int(self._months_combo.text()) > 1:
+        if self._months_combo.value() > 1:
             tab_str = self.resources['monthly_str']+_chart_title_separator
-        elif int(self._60hrs_combo.text()) > 1:
+        elif self._60hrs_combo.value() > 1:
             tab_str = self.resources['60hourly_str']+_chart_title_separator
         elif self._pravesha_combo.currentIndex()==const._PRAVESHA_LIST.index('lunar_month_year_str'): 
             tab_str = self._lunar_month_type+_chart_title_separator
@@ -4179,7 +4179,7 @@ class ChartTabbed(QWidget):
                         else utils.PLANET_NAMES[self.dhasa_start_planet] )
                 pstr += '-'+self.resources['nakshathra_dhasa_progression_str']
             tab_str = pstr+_chart_title_separator
-        elif int(self._years_combo.text()) > 1:
+        elif self._years_combo.value() > 1:
             tab_str = self.resources['annual_str']+_chart_title_separator
         else:
             _pravesha_index = const._PRAVESHA_LIST[self._pravesha_combo.currentIndex()]
@@ -6489,7 +6489,7 @@ class ChartTabbed(QWidget):
             self._min_score_combo.setRange(0.0,const.compatibility_maximum_score_north)
             self._min_score_combo.setSingleStep(0.5)
             self._min_score_combo.setValue(const.compatibility_minimum_score_north)
-        self._minimum_score = float(self._min_score_combo.text())
+        self._minimum_score = self._min_score_combo.value()
         nak = drik.nakshatra(self._birth_julian_day, self._horo.Place)
         _nakshatra_number = nak[0]; _paadha_number = nak[1]
         if self._gender_combo.currentIndex()==0: # self._gender.lower() == 'male':
