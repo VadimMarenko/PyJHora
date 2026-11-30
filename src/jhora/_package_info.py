@@ -18,7 +18,7 @@
 
 name = "PyJHora"
 
-version = "5.0.8"
+version = "5.0.8.1"
 
 author = "Sundar Sundaresan"
 

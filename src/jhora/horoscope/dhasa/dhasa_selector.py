@@ -585,6 +585,14 @@ def _chaturaaseeti_sama_root_nodes(dob, tob, place, **kwargs):
         place,
         **kwargs,
     )
+def _chaturaaseeti_sama_immediate_children(
+        parent_lords, parent_start, **kwargs):
+    return _generic_dhasa_immediate_children(
+        'chaturaaseeti_sama',
+        parent_lords,
+        parent_start,
+        **kwargs,
+    )
 def _karana_chaturaaseethi_sama_root_nodes(
         dob, tob, place, **kwargs):
     return _generic_dhasa_root_nodes(
@@ -691,15 +699,10 @@ def _karaka_kendraadhi_root_nodes(dob, tob, place, **kwargs):
     return _generic_dhasa_root_nodes('karaka_kendraadhi', dob, tob, place, **kwargs)
 def _karaka_kendraadhi_immediate_children(parent_lords, parent_start, **kwargs):
     return _generic_dhasa_immediate_children('karaka_kendraadhi', parent_lords, parent_start, **kwargs)
-
-def _chaturaaseeti_sama_immediate_children(
-        parent_lords, parent_start, **kwargs):
-    return _generic_dhasa_immediate_children(
-        'chaturaaseeti_sama',
-        parent_lords,
-        parent_start,
-        **kwargs,
-    )
+def _chara_root_nodes(dob, tob, place, **kwargs):
+    return _generic_dhasa_root_nodes('chara', dob, tob, place, **kwargs)
+def _chara_immediate_children(parent_lords, parent_start, **kwargs):
+    return _generic_dhasa_immediate_children('chara', parent_lords, parent_start, **kwargs)
 def _lagnamsaka_root_nodes(dob, tob, place, **kwargs):
     return _generic_dhasa_root_nodes('lagnamsaka', dob, tob, place, **kwargs)
 def _lagnamsaka_immediate_children(parent_lords, parent_start, **kwargs):
