@@ -31,3 +31,6 @@ src/jhora/lang/test_transliterate.py
 src/jhora/lang/transliterate_amsa_rulers.py
 src/jhora/lang/transliterate_list_values.py
 /src/PyJHora_SarvaJyotish.egg-info
+src/jhora/lang/bak
+src/jhora/lang/*.py
+**/.nicegui/

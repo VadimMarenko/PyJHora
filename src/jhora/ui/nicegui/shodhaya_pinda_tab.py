@@ -49,13 +49,14 @@ def _render_shodhaya_pinda(container, eka,sav,raasi_pindas,graha_pindas,shodya_p
                     with ui.element('td').classes('border px-2 py-2 font-bold bg-green-50'):ui.label(n)
                     for v in vals:
                         with ui.element('td').classes('border px-2 py-2 text-center'):ui.label(str(v))
+        ### V1.0.5 Rasi/graha pinda swapped and fixed
         ui.label(res_str('shodhaya_pinda_str','Shodhaya Pinda')).classes('font-bold text-green-700 mt-4 print-attach-next')
         with ui.element('table').classes('border-collapse text-sm min-w-[800px]'):
             with ui.element('tr'):
                 with ui.element('th').classes('border px-2 py-2 bg-green-50'):ui.label('')
-                for p in utils.PLANET_NAMES[:7]:
+                for p in utils.PLANET_NAMES[:7]+[res_str('ascendant_str','Lagna')]: ## 1.0.5 Lagna Added
                     with ui.element('th').classes('border px-2 py-2 bg-green-50'):ui.label(p)
-            for key,vals in [('graha_pinda_str',raasi_pindas),('raasi_pinda_str',graha_pindas),('shodhaya_pinda_str',shodya_pindas)]:
+            for key,vals in [('raasi_pinda_str',raasi_pindas),('graha_pinda_str',graha_pindas),('shodhaya_pinda_str',shodya_pindas)]:
                 with ui.element('tr'):
                     with ui.element('td').classes('border px-2 py-2 font-bold bg-green-50'):ui.label(res_str(key,key.replace('_str','').replace('_',' ').title()))
                     for v in vals:

@@ -647,7 +647,6 @@ def both_planets_approaching(planet_positions,planet1,planet2):
     #print('deeptamsa test',planet1,'is faster?',chk3_1,' OR ',planet2,'is faster?',chk3_2,'chk3',chk3)
     return chk3    
     """
-    TODO: Implement retrogression in this ithasala yoga calculation
     # Retrograde check - following combinations for approaching
     # L is faster/forward R is slower/forward/backward
     # L is slower/forward R is faster backward

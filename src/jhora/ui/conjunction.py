@@ -846,7 +846,7 @@ if __name__ == "__main__":
     jd = utils.julian_day_number((1996,12,7), (10,34,0))
     place = drik.Place('Chennai,India',13.0878,80.2785,5.5)
     _chart_title = 'Conjunctions'
-    entry_type = DialogEntryType.ECLIPSE
+    entry_type = DialogEntryType.CONJUNCTION
     eclipse_engine = const.ASTROLOGY_MODELS.VATESHWARA_SIDHANTHA
     #show(jd, place,entry_type=entry_type,chart_title=_chart_title,show_other_conjunction_options=True)
     show(jd,place,entry_type=entry_type, eclipse_engine=eclipse_engine)

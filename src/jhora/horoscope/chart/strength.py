@@ -722,12 +722,7 @@ def _cheshta_bala(jd,place):
 def _naisargika_bala(jd=None,place=None):
     return const.naisargika_bala[:-2]
 def __drik_bala_calc_1(dk_p1_p2,p1,p2):
-    _DEBUG_ = False
-    """ 
-        TODO: Aspects for div charts go beyond 60 (>100%) WHY???
-        Should we use aspect strength factors 1/4, 1/2 3/4 and 1.0??
-    """
-    
+    _DEBUG_ = False    
     if _DEBUG_:  print(p1,p2,'drishti angle',dk_p1_p2)
     """ V4.6.0 All upper limit <= changed to < """
     dk_p1_p2_new = dk_p1_p2
@@ -878,7 +873,7 @@ def planet_aspect_relationship_table_pvr(
                 a = (360.0 + p1_long - p2_long) % 360.0
                 if _DEBUG_:
                     print('drishti angle (planet→house)', p2, p2_long, '-> H', h+1, p1_long, 'a=', a)
-                v = __drik_bala_calc_1(a, p2, h+1)   # virupas 0..60
+                v = __drik_bala_calc_1_pvr(a, p2, h+1)   # virupas 0..60
                 dk[9 + h, p2] = v  # houses follow after 9 planets
 
     # ---- (3) transpose so rows = aspecting planets, cols = aspected entities ----
@@ -1049,7 +1044,6 @@ def __bhava_drik_bala_calc_1(dk_p1_p2,p1):
         dk_p1_p2_new = round(dk_p1_p2_new*0.25,2)
     return dk_p1_p2_new
 def bhava_drishti_bala(jd,place):
-    """ TODO: Check if Bhava Drishi bala is same as Aspect Relationship Table??? """
     return _bhava_drik_bala(jd, place)
 def _bhava_drik_bala(jd,place):
     dk = [[ 0 for _ in const.SUN_TO_SATURN] for _ in range(12)]
@@ -1058,17 +1052,6 @@ def _bhava_drik_bala(jd,place):
     pp = pp[1:-2]
     subha_grahas = [const.MOON_ID,const.MERCURY_ID,const.JUPITER_ID,const.VENUS_ID]
     asubha_grahas = [const.SUN_ID,const.MARS_ID,const.SATURN_ID]
-    """ 
-        TODO: Find out the aspect dictionary as below from the chart
-        For example Sun aspects Moon and Venus, Moon aspects All but itelf...
-        How to find this? Graha/Rasi Drishti?
-        (1) Jupiter and Venus are natural benefics (saumya grahas or subha grahas).
-        Mercury becomes a natural benefic when he is alone or with more natural
-        benefics. Waxing Moon of Sukla paksha is a natural benefic.
-        (2) Sun, Mars, Rahu and Ketu are natural malefics (kroora grahas or paapa grahas).
-        Mercury becomes a natural malefic when he is joined by more natural malefics.
-        Waning Moon of Krishna paksha is a natural malefic.        
-    """ 
     _,ghp,_ = house.graha_drishti_from_chart(house_planet_dict)
     _,rhp,_ = house.raasi_drishti_from_chart(house_planet_dict)
     planet_house_aspects = {}
@@ -1097,9 +1080,6 @@ def _bhava_drik_bala(jd,place):
     return dk_final
 def bhava_bala(jd,place):
     """
-        TODO: Not getting BV Raman's book values
-            1. Bhava Madhya values not matching
-            2. need to understand this calculation
         Computes bhava bala
         Returns bhava bala as list of bhava bala followed by list of bhava bala in rupas
     """
@@ -1190,12 +1170,15 @@ def _cheshta_bala_new(jd,place,use_epoch_table=False):
     return cb
 if __name__ == "__main__":
     utils.set_language('en')
-    #dob = (1996,12,7); tob = (10,34,0); place = drik.Place('Chennai',13.0878,80.2785,5.5)
+    dob = (1996,12,7); tob = (10,34,0); place = drik.Place('Chennai',13.0878,80.2785,5.5)
     #dob = drik.Date(1981,9,13); tob = (1,30,0); place = drik.Place('VPJainExample',28+39/60,77+13/60,5.5)
     #dob = drik.Date(1974,7,29); tob = (5,5,0); place = drik.Place('UserExample',27+18/60,78.0,5.5)
     #jd = utils.julian_day_number(dob, tob)
-    dob = drik.Date(1918,10,16); tob = (14,22,16); place = drik.Place('BVRamanExample',13,77+35/60,5.5)
+    #dob = drik.Date(1918,10,16); tob = (14,22,16); place = drik.Place('BVRamanExample',13,77+35/60,5.5)
     jd = utils.julian_day_number(dob, tob)
+    pp = charts.rasi_chart(jd,place)
+    print(planet_aspect_relationship_table_pvr(pp,include_houses=True))
+    exit()
     drik.set_ayanamsa_mode('RAMAN')
     pp = charts.rasi_chart(jd, place); print('BVRamanExample Planet Positions',pp)
     print("Expected: [15.86, -21.73, 0.95, 15.64, -16.04, 18.47, 7.21]\n",_drik_bala(jd, place))

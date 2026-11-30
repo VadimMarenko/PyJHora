@@ -103,7 +103,7 @@ def drishti_page():
                         with ui.element('th').classes('border border-gray-400 px-3 py-2 bg-green-50'):ui.label(h)
                 for row,pname in enumerate(row_names):
                     ras='\n'.join(utils.RAASI_LIST[x] for x in arp[row])
-                    houses='\n'.join(const.houses_str[x-1] for x in ahp[row])
+                    houses='\n'.join(const.houses_str[x] for x in ahp[row]) ## 1.0.5 Fix
                     planets='\n'.join(utils.PLANET_NAMES[int(x)] for x in app[row] if x!='' and x!=const._ascendant_symbol)
                     with ui.element('tr'):
                         for text,bold in [(pname,True),(ras,False),(houses,False),(planets,False)]:

@@ -122,7 +122,6 @@ _rise_flags = swe.BIT_HINDU_RISING | swe.FLG_TRUEPOS | swe.FLG_SPEED # V3.2.3 # 
 PLANET_FLAGS = utils.set_flags_for_planet_positions()
 RISE_FLAGS = utils.set_flags_for_rise_set(flags_for_rise=True)
 SET_FLAGS = utils.set_flags_for_rise_set(flags_for_rise=False)
-""" TODO: Upagrah longitudes to be computed from planet positions using ayanamsa, div factor, chart method etc """
 """
   Kaala rises at the middle of Sun’s part. In other words, we find the time at the
   middle of Sun’s part and find lagna rising then. That gives Kaala’s longitude.
@@ -830,9 +829,6 @@ def _upagraha_longitude_full(dob,tob,place,planet_index,upagraha_part='middle',d
     upagraha_long = utils.norm360(clong[0]*30+clong[1] + dhasa_progression_correction)
     return upagraha_long
 def __next_solar_jd(jd,place,sun_long):
-    """
-        TODO: Handle While loop if not converging - provide max count to stop
-    """
     jd_next = jd
     sl = solar_longitude(jd_next)
     while True:
@@ -1525,10 +1521,6 @@ def night_length(jd, place):
     return (24.0 + sunrise(jd+1, place)[0] - sunset(jd, place)[0])
 def _get_tithi(jd,place,tithi_index=1,planet1=const._MOON,planet2=const._SUN,cycle=1):
     # tithi_index = 1=>Janma Tithi 2=>Dhana 3=>Bhratri, 4=>Matri 5=Putra 6=>Satru 7=>Kalatra 8=>Mrutyu 9=>Bhagya 10=>Karma 11=>Laabha 12=>Vyaya
-    """
-        TODO: Cycle option is not working as per JHora. Algorithm not clear
-        So the results cannot be trusted
-    """ 
     tz = place.timezone
     # First convert jd to UTC  # 2.0.3
     y, m, d,bt = jd_to_gregorian(jd)
@@ -1874,10 +1866,6 @@ def _get_nakshathra(jd, place):
     answer += [nak_no, padam_no, ends]
     return answer
 def _get_nakshathra_old(jd,place):
-    """
-        TODO: For Revathi 4th padha specifically - when looking for 360 deg end, Lagrange gives strange results
-                because offsets may near 0 degrees while longitudes near 360
-    """
     tz = place.timezone
     y, m, d, _ = jd_to_gregorian(jd)
     jd_ut = utils.gregorian_to_jd(Date(y, m, d))

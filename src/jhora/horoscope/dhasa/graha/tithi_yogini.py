@@ -36,7 +36,6 @@ drik = utils.hora_engine_proxy
 year_duration = const.sidereal_year
 
 """ Tithi Yogini Dasa """
-""" TODO: To implement in jhora.panchanga.drik general tithi based on any 2 planets and call here """
 
 """dhasa_adhipathi_dict = {planet: [(tithi list), dhasa duration]}"""
 

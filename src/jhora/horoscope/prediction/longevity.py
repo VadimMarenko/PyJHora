@@ -95,7 +95,6 @@ def _alpayu_checks(jd,place,divisional_chart_factor=1):
     ac = asc_house==p_to_h[eighth_lord] and asc_house==p_to_h[8]
     ad_checks.append(ac)
     """ Malefics with Ascendant and moon is in conjunction """
-    """ TODO: Any malefic or All Malefics??? """
     ac = any([p_to_h[1] == p_to_h[m] and asc_house == p_to_h[m] for m in const.natural_malefics])
     ad_checks.append(ac)
     """ Lord of 8th in Ascendant and Lagna Lord is powerless """
@@ -199,8 +198,7 @@ def life_span_range(jd,place):
         return ret
 def _jaimini_dhasa_corrections(jd, place, divisional_chart_factor=1):
     """
-        NOTE: DO NOT USE. NOT YET IMPLEMENTED
-        TODO: Does not consider "hastening effects"
+        NOTE: DO NOT USE. NOT YET IMPLEMENTED - Does not consider "hastening effects"
     """
     planet_positions = charts.divisional_chart(jd, place, divisional_chart_factor=divisional_chart_factor)
     print('chart',utils.get_house_planet_list_from_planet_positions(planet_positions))

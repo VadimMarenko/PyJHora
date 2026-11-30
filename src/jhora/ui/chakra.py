@@ -102,7 +102,7 @@ class PanchaShalaka(QWidget):
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
         _star_labels = {}
         for k,(x,y) in self.rasi_labels.items():
-            nak = ((self._base_star-1)+(k-1))%28
+            nak = (utils.nakshatra_27_to_28_index(self._base_star) + (k - 1)) % 28
             #self.rasi_labels[k] = (x,y,_abhijit_list[nak])
             _star_labels[nak+1] = (x,y,_abhijit_list[nak])
         self.rasi_labels = _star_labels.copy()
@@ -173,7 +173,7 @@ class SapthaShalaka(QWidget):
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
         _star_labels = {}
         for k,(x,y) in self.rasi_labels.items():
-            nak = ((self._base_star-1)+(k-1))%28
+            nak = (utils.nakshatra_27_to_28_index(self._base_star) + (k - 1)) % 28
             #self.rasi_labels[k] = (x,y,_abhijit_list[nak])
             _star_labels[nak+1] = (x,y,_abhijit_list[nak])
         self.rasi_labels = _star_labels.copy()
@@ -242,7 +242,7 @@ class ChandraKalanala(QWidget):
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
         _star_labels = {}
         for k,(x,y) in self.rasi_labels.items():
-            nak = ((self._base_star-1)+(k-1))%28
+            nak = (utils.nakshatra_27_to_28_index(self._base_star) + (k - 1)) % 28
             #self.rasi_labels[k] = (x,y,_abhijit_list[nak])
             _star_labels[nak+1] = (x,y,_abhijit_list[nak])
         self.rasi_labels = _star_labels.copy()
@@ -525,7 +525,7 @@ class SuryaKalanala(QWidget):
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
         _star_labels = {}
         for k,(x,y) in self.rasi_labels.items():
-            nak = ((self._base_star-1)+(k-1))%28
+            nak = (utils.nakshatra_27_to_28_index(self._base_star) + (k - 1)) % 28
             #self.rasi_labels[k] = (x,y,_abhijit_list[nak])
             _star_labels[nak+1] = (x,y,_abhijit_list[nak])
         self.rasi_labels = _star_labels.copy()
@@ -598,7 +598,7 @@ class Shoola(QWidget):
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
         _star_labels = {}
         for k,(x,y) in self.rasi_labels.items():
-            nak = ((self._base_star-1)+(k-1))%28
+            nak = (utils.nakshatra_27_to_28_index(self._base_star) + (k - 1)) % 28
             #self.rasi_labels[k] = (x,y,_abhijit_list[nak])
             _star_labels[nak+1] = (x,y,_abhijit_list[nak])
         self.rasi_labels = _star_labels.copy()
@@ -725,9 +725,9 @@ class KaalaChakra(QWidget):
     def get_kaala_chakra_star_labels(self):
         _star_list = utils.NAKSHATRA_SHORT_LIST
         _abhijit_list = [_star_list[i] for i in const.abhijit_order_of_stars]
-        self.stars_inner = [((self._base_star-1)+(ele-1))%28 for ele in self.stars_inner]
+        self.stars_inner = [(utils.nakshatra_27_to_28_index(self._base_star) + (ele - 1)) % 28 for ele in self.stars_inner]
         self.labels_inner = [_abhijit_list[i] for i in self.stars_inner]
-        self.stars_outer_divisions = [[((self._base_star-1)+(ele-1))%28  for ele in row] for row in self.stars_outer_divisions]
+        self.stars_outer_divisions = [[(utils.nakshatra_27_to_28_index(self._base_star) + (ele - 1)) % 28 for ele in row] for row in self.stars_outer_divisions]
         self.labels_outer_divisions = [[_abhijit_list[i]  for i in row] for row in self.stars_outer_divisions]
     def _draw(self, qp):
         try:
@@ -935,21 +935,39 @@ class KotaChakra(QWidget):
         font = QFont(); font.setPointSize(self._label_font_size); font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
         painter.drawText(QRectF(pos.x() - 30, pos.y() - 10, 300, 300), Qt.AlignmentFlag.AlignLeft, _caption)
-    def get_kota_chakra_star_list(self,birth_star=15):
-        star_list_1 = [self._star_list[i] for i in const.abhijit_order_of_stars]
-        return [[star_list_1[((birth_star-1)+(ele-1))%28]  for ele in row] for row in const.kota_chakra_star_placement_from_birth_star]
+    def get_kota_chakra_star_list(self, birth_star=15):
+        star_list_1 = [
+            self._star_list[i]
+            for i in const.abhijit_order_of_stars
+        ]
+        birth_star_index = utils.nakshatra_27_to_28_index(birth_star)
+        return [
+            [
+                star_list_1[
+                    (birth_star_index + (ele - 1)) % 28
+                ]
+                for ele in row
+            ]
+            for row in const.kota_chakra_star_placement_from_birth_star
+        ]
          
-    def get_labels_from_birth_star(self,birth_star=15):
-        star_list_1 = [self._star_list[i] for i in const.abhijit_order_of_stars]
-        #star_list_1 = [i for i in const.abhijit_order_of_stars]
+    def get_labels_from_birth_star(self, birth_star=15):
+        star_list_1 = [
+            self._star_list[i]
+            for i in const.abhijit_order_of_stars
+        ]
+        birth_star_index = utils.nakshatra_27_to_28_index(birth_star)
         labels = []
         for row in const.kota_chakra_star_placement_from_birth_star:
             lbl = []
             for ele in row:
-                star = star_list_1[((birth_star-1)+(ele-1))%28]
+                star = star_list_1[
+                    (birth_star_index + (ele - 1)) % 28
+                ]
                 lbl.append(str(star))
             labels.append(lbl)
         return labels
+
     def get_planet_star_labels(self,planet_positions,birth_star=15,planets_in_retrograde=[]):
         kcs_list = self.get_kota_chakra_star_list(birth_star)
         labels = self.get_labels_from_birth_star(birth_star)

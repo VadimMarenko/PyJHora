@@ -1,7 +1,7 @@
 """Argala page (/argala).
-Shows, for the chosen divisional chart, the Argala and the Virodhargala of each rasi as two
-tables (the planets causing each argala / virodhargala, by house). "Chart Options" selects the
-calculation method of the varga.
+Shows, for the chosen divisional chart, the Argala and Virodhargala of each house,
+labelled with the corresponding rasi, as two tables (the planets causing each
+Argala / Virodhargala by house).
 "Print / Save as PDF" prints the current selection only (single page) - no "all vargas" mode, same
 scope decision as Bhava.
 Also registered with print_registry.py's central "Save as PDF" dialog (see
@@ -24,30 +24,74 @@ def _convert(chart):
     for s,d in zip(eng,vals):out=[x.replace(s,d).replace(const._stationary_symbol,'').replace(const._retrogade_symbol,'') for x in out]
     return out
 def _argala_locked(y,m,d,t,pv,lat,lon,tz,i,method,f,b,e):
-    """Computes the Argala/Virodhargala under calc_lock(); the slow part of compute(), run in a worker
-    thread via components.DelayedBusyIndicator.run()."""
+    """Computes Argala/Virodhargala and returns the ascendant sign index."""
     with calc_lock():
-        h=horo_info.Horoscope(place_with_country_code=pv,latitude=lat,longitude=lon,timezone_offset=tz,date_in=drik.Date(y,m,d),birth_time=f'{t[0]:02d}:{t[1]:02d}:{t[2]:02d}',calculation_type='drik',language=const._DEFAULT_LANGUAGE)
-        _,chart,_=h.get_horoscope_information_for_chart(i,method,divisional_chart_factor=f,base_rasi=b,count_from_end_of_sign=e,varnada_method=1,dhasa_progression_correction=0.0); a,v=house.get_argala(_convert(chart))
-        return a,v
-def _render_argala_table(box, title, data, headers):
+        h = horo_info.Horoscope(
+            place_with_country_code=pv,
+            latitude=lat,
+            longitude=lon,
+            timezone_offset=tz,
+            date_in=drik.Date(y,m,d),
+            birth_time=f'{t[0]:02d}:{t[1]:02d}:{t[2]:02d}',
+            calculation_type='drik',
+            language=const._DEFAULT_LANGUAGE
+        )
+
+        _, chart, _ = h.get_horoscope_information_for_chart(
+            i, method,
+            divisional_chart_factor=f,
+            base_rasi=b,
+            count_from_end_of_sign=e,
+            varnada_method=1,
+            dhasa_progression_correction=0.0
+        )
+
+        converted_chart = _convert(chart)
+
+        a, v = house.get_argala(converted_chart)
+
+        p_to_h = utils.get_planet_to_house_dict_from_chart(converted_chart)
+        asc_house = p_to_h[const._ascendant_symbol]
+
+        return a, v, asc_house
+def _render_argala_table(box, title, data, headers, asc_house):
     """Draws one Argala/Virodhargala table into `box` - extracted to module level so BOTH the page's
     own on-screen render() and print_registry.py's headless _build_print_section() below use the
     SAME markup.
     """
     with box:
         ui.label(title).classes('font-bold text-green-700 print-attach-next')
+
         with ui.element('table').classes('border-collapse text-sm w-full'):
             with ui.element('tr'):
-                with ui.element('th').classes('border px-2 py-2 bg-green-50'):ui.label(res_str('raasi_str','Raasi'))
+                with ui.element('th').classes('border px-2 py-2 bg-green-50'):
+                    ui.label(res_str('raasi_str','Raasi'))
+
                 for h in headers:
-                    with ui.element('th').classes('border px-2 py-2 bg-green-50'):ui.label(str(h))
+                    with ui.element('th').classes('border px-2 py-2 bg-green-50'):
+                        ui.label(str(h))
+
             for r in range(12):
                 with ui.element('tr'):
-                    vals=[utils.RAASI_LIST[r]]
-                    for c in range(4): vals.append('\n'.join(utils.PLANET_NAMES[int(p)] for p in data[r][c].split('/') if p.strip() and p.strip()!=const._ascendant_symbol))
+
+                    sign = (asc_house + r) % 12
+                    vals = [f'House {r+1} ({utils.RAASI_LIST[sign]})']
+
+                    for c in range(4):
+                        vals.append(
+                            '\n'.join(
+                                utils.PLANET_NAMES[int(p)]
+                                for p in data[r][c].split('/')
+                                if p.strip()
+                                and p.strip() != const._ascendant_symbol
+                            )
+                        )
+
                     for x in vals:
-                        with ui.element('td').classes('border px-2 py-2 whitespace-pre-line align-top'):ui.label(x).classes('whitespace-pre-line')
+                        with ui.element('td').classes(
+                            'border px-2 py-2 whitespace-pre-line align-top'
+                        ):
+                            ui.label(x).classes('whitespace-pre-line')
 @ui.page('/argala')
 def argala_page():
     navigation_header(); ensure_default_state(); methods={}
@@ -90,9 +134,9 @@ def argala_page():
             async def save():methods[i]=int(r.value)+1;dlg.close();refresh();await compute()
             ui.button('Accept',on_click=save)
         dlg.open()
-    def render(box,title,data,headers):
+    def render(box,title,data,headers,asc_house):
         box.clear()
-        _render_argala_table(box, title, data, headers)
+        _render_argala_table(box, title, data, headers, asc_house)
     @ignore_disconnected_client
     async def compute():
         if busy.is_busy:
@@ -105,8 +149,23 @@ def argala_page():
                                   wait_text=res_str('computing_str','Computing... please wait.'))
         except Exception as ex:safe_notify(f'Error computing Argala: {ex}',type='negative');return
         if result is DelayedBusyIndicator.STOPPED:return
-        a,v=result
-        render(a_box,res_str('argala_str','Argala'),a,const.argala_houses_str);render(v_box,res_str('virodhargala_str','Virodhargala'),v,const.virodhargala_houses_str)
+        a, v, asc_house = result
+
+        render(
+            a_box,
+            res_str('argala_str','Argala'),
+            a,
+            const.argala_houses_str,
+            asc_house
+        )
+
+        render(
+            v_box,
+            res_str('virodhargala_str','Virodhargala'),
+            v,
+            const.virodhargala_houses_str,
+            asc_house
+        )
     varga.on_value_change(lambda e:refresh());refresh();ui.timer(0.1,compute,once=True)
     render_footer()
 async def _build_print_section(container, dob, tob, place_val, lat_val, lon_val, tz_val, sub_option_value):
@@ -116,7 +175,7 @@ async def _build_print_section(container, dob, tob, place_val, lat_val, lon_val,
     functions this page's own compute()/render() call.
     """
     try:
-        a, v = await run_io_bound_ctx(_argala_locked, dob[0], dob[1], dob[2], tob, place_val, lat_val, lon_val, tz_val, 0, 1, 1, None, None)
+        a, v, asc_house = await run_io_bound_ctx(_argala_locked, dob[0], dob[1], dob[2], tob, place_val, lat_val, lon_val, tz_val, 0, 1, 1, None, None)
     except Exception as e:
         with container:
             ui.html(f"<i>Error computing Argala: {e}</i>")
@@ -127,6 +186,8 @@ async def _build_print_section(container, dob, tob, place_val, lat_val, lon_val,
         with ui.row().classes('w-full gap-5 items-start flex-wrap print-side-by-side'):
             a_box = ui.column().classes('min-w-[520px]')
             v_box = ui.column().classes('min-w-[520px]')
-        _render_argala_table(a_box, res_str('argala_str', 'Argala'), a, const.argala_houses_str)
-        _render_argala_table(v_box, res_str('virodhargala_str', 'Virodhargala'), v, const.virodhargala_houses_str)
+        _render_argala_table(a_box, res_str('argala_str', 'Argala'), a,
+                             const.argala_houses_str, asc_house)
+        _render_argala_table(v_box, res_str('virodhargala_str', 'Virodhargala'), v,
+                             const.virodhargala_houses_str,asc_house)
 print_registry.register('argala', res_str('argala_str', 'Argala') + ' / ' + res_str('virodhargala_str', 'Virodhargala'), 'Calculations', _build_print_section)

@@ -19,7 +19,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 import os
-os.environ["QT_LOGGING_RULES"] = "qt.text.font.db=false"
+os.environ["QT_LOGGING_RULES"] = "*.debug=false;*.info=false;*.warning=false"
+
 import re, sys, os
 sys.path.append('../')
 """ Get Package Version from _package_info.py """
@@ -51,7 +52,7 @@ drik = utils.hora_engine_proxy
 from jhora.panchanga import pancha_paksha, vratha
 from jhora.horoscope import info
 from jhora.horoscope.prediction import general, dasha_prediction
-from jhora.horoscope.match import compatibility
+from jhora.horoscope.match import compatibility, samya
 from jhora.horoscope.chart import ashtakavarga
 from jhora.horoscope.chart import yoga, raja_yoga, dosha, charts, strength, arudhas
 from jhora.horoscope.chart import house
@@ -794,7 +795,11 @@ class ChartTabbed(QWidget):
     def _init_compatibility_tab_widgets(self,tab_index):
         self.horo_tabs.append(QWidget())
         self.tabWidget.addTab(self.horo_tabs[tab_index],'')
-        h_layout = QHBoxLayout()
+        root = QVBoxLayout()
+        self._compatibility_stack = QStackedWidget()
+
+        # Existing Nakshathra compatibility page.
+        nak_page = QWidget(); h_layout = QHBoxLayout(nak_page)
         self._matching_star_list = QListWidget()
         self._matching_star_list.currentRowChanged.connect(self._update_compatibility_table)
         self._matching_star_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -802,18 +807,52 @@ class ChartTabbed(QWidget):
         h_layout.addWidget(self._matching_star_list)
         self._comp_results_table = []
         for c in range(_comp_results_per_list_item):
-            self._comp_results_table.append(QTableWidget(13,4))
-            self._comp_results_table[c].setStyleSheet('font-size:'+str(_comp_table_font_size)+'pt')
-            self._comp_results_table[c].verticalHeader().hide()
-            self._comp_results_table[c].setHorizontalHeaderItem(0,QTableWidgetItem('Porutham/Koota'))
-            self._comp_results_table[c].setHorizontalHeaderItem(1,QTableWidgetItem('Score'))
-            self._comp_results_table[c].setHorizontalHeaderItem(2,QTableWidgetItem('Max Score'))
-            self._comp_results_table[c].setHorizontalHeaderItem(3,QTableWidgetItem('%'))
-            self._comp_results_table[c].setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-            self._comp_results_table[c].setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
-            h_layout.addWidget(self._comp_results_table[c])
+            table = QTableWidget(13,4)
+            self._comp_results_table.append(table)
+            table.setStyleSheet('font-size:'+str(_comp_table_font_size)+'pt')
+            table.verticalHeader().hide()
+            table.setHorizontalHeaderItem(0,QTableWidgetItem('Porutham/Koota'))
+            table.setHorizontalHeaderItem(1,QTableWidgetItem('Score'))
+            table.setHorizontalHeaderItem(2,QTableWidgetItem('Max Score'))
+            table.setHorizontalHeaderItem(3,QTableWidgetItem('%'))
+            table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+            table.setSizeAdjustPolicy(QAbstractScrollArea.SizeAdjustPolicy.AdjustToContents)
+            h_layout.addWidget(table)
         self._matching_star_list.setMaximumHeight(self._comp_results_table[0].height())
-        self.horo_tabs[_compatibility_tab_start].setLayout(h_layout) 
+        self._compatibility_stack.addWidget(nak_page)
+
+        # Samyam page: Paapa and Dosha tables side by side.
+        samyam_page = QWidget(); sh = QHBoxLayout(samyam_page)
+
+        paapa_panel = QWidget(); pv = QVBoxLayout(paapa_panel)
+        self._paapa_samyam_label = QLabel(self.resources.get('paapa_samyam_str','Paapa Samyam'))
+        self._paapa_samyam_table = QTableWidget(0,2)
+        self._paapa_samyam_table.setHorizontalHeaderLabels([
+            self.resources.get('paapa_samyam_str','Paapa Samyam'),
+            self.resources.get('verdict_str','Result')])
+        self._paapa_samyam_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._paapa_samyam_table.horizontalHeader().setStretchLastSection(True)
+        pv.addWidget(self._paapa_samyam_label)
+        pv.addWidget(self._paapa_samyam_table)
+
+        dosha_panel = QWidget(); dv = QVBoxLayout(dosha_panel)
+        self._dosha_samyam_label = QLabel(self.resources.get('dosha_samyam_str','Dosha Samyam'))
+        self._dosha_samyam_table = QTableWidget(0,2)
+        self._dosha_samyam_table.setHorizontalHeaderLabels([
+            self.resources.get('dosha_samyam_str','Dosha Samyam'),
+            self.resources.get('verdict_str','Result')])
+        self._dosha_samyam_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self._dosha_samyam_table.horizontalHeader().setStretchLastSection(True)
+        dv.addWidget(self._dosha_samyam_label)
+        dv.addWidget(self._dosha_samyam_table)
+
+        sh.addWidget(paapa_panel, 1)
+        sh.addWidget(dosha_panel, 2)
+        self._compatibility_stack.addWidget(samyam_page)
+        root.addWidget(self._compatibility_stack)
+        self.horo_tabs[_compatibility_tab_start].setLayout(root)
+        self._compatibility_mode_changed()
+
     def _init_amsa_ruler_tab_widgets(self, tab_index):
         self.horo_tabs.append(QWidget())
         self.tabWidget.addTab(self.horo_tabs[tab_index],self.tabNames[tab_index])
@@ -2690,7 +2729,7 @@ class ChartTabbed(QWidget):
         v_layout.addLayout(h_layout1)        
         self._shodhaya_table1 = QTableWidget(9,12) 
         self._shodhaya_table_label1 = QLabel() 
-        self._shodhaya_table2 = QTableWidget(3,7) 
+        self._shodhaya_table2 = QTableWidget(3,8)  ## V5.0.7 Added Lagna Column hence 8 now
         self._shodhaya_table_label2 = QLabel() 
         """ create tables in shodhaya tab """
         self._shodhaya_table_label1.setText('Ashtaka Varga (After reduction)')
@@ -3087,6 +3126,7 @@ class ChartTabbed(QWidget):
         self._show_compatibility = False
         if self._gender_index in [0,1]:
             self._show_compatibility = True
+        self._update_samyam_mode_availability()
     def _create_row_3_ui(self):
         self._row3_h_layout = QHBoxLayout()
     
@@ -3230,7 +3270,18 @@ class ChartTabbed(QWidget):
         self._v_layout.addLayout(v_layout)
     def _create_comp_ui(self):
         self._comp_h_layout = QHBoxLayout()
-        self._show_marriage_checkboxes = True # V2.6.1
+        self._show_marriage_checkboxes = True
+
+        # Compatibility mode selector. Nakshathra remains the default/current UI.
+        self._compat_mode_group = QButtonGroup(self)
+        self._nakshathra_compat_radio = QRadioButton('Nakshathra Compatibility')
+        self._samyam_compat_radio = QRadioButton('Paapa/Dosha Samyam')
+        self._compat_mode_group.addButton(self._nakshathra_compat_radio, 0)
+        self._compat_mode_group.addButton(self._samyam_compat_radio, 1)
+        self._nakshathra_compat_radio.setChecked(True)
+        self._comp_h_layout.addWidget(self._nakshathra_compat_radio)
+        self._comp_h_layout.addWidget(self._samyam_compat_radio)
+
         self._mahendra_porutham_checkbox = QCheckBox()
         self._mahendra_porutham_checkbox.setChecked(False)
         self._mahendra_porutham = self._mahendra_porutham_checkbox.isChecked()
@@ -3258,11 +3309,155 @@ class ChartTabbed(QWidget):
             self._min_score_combo.setValue(const.compatibility_minimum_score_north)
             self._min_score_combo.setRange(0.0,const.compatibility_maximum_score_north)
             self._min_score_combo.setSingleStep(0.5)
+        self._minimum_score = self._min_score_combo.value()
         self._comp_h_layout.addWidget(self._min_score_combo)
+
+        # Same input row is reused for Samyam. These are hidden in Nakshathra mode.
+        self._samyam_dob_label = QLabel('DOB')
+        self._samyam_dob_text = QLineEdit('')
+        self._samyam_dob_text.setMaximumWidth(95)
+        self._samyam_tob_label = QLabel('TOB')
+        self._samyam_tob_text = QLineEdit('')
+        self._samyam_tob_text.setMaximumWidth(75)
+        self._samyam_place_label = QLabel('Place')
+        self._samyam_place_widget = PlaceWidget(
+            self, initial_text='', placeholder_text='Other person place',
+            tooltip_text='Enter other person place of birth, country name')
+        self._samyam_place_text = self._samyam_place_widget.lineEdit()
+        self._samyam_place_widget.setMaximumWidth(220)
+        self._samyam_lat_label = QLabel('Lat')
+        self._samyam_lat_text = QLineEdit(''); self._samyam_lat_text.setMaximumWidth(75)
+        self._samyam_long_label = QLabel('Long')
+        self._samyam_long_text = QLineEdit(''); self._samyam_long_text.setMaximumWidth(75)
+        self._samyam_tz_label = QLabel('TZ')
+        self._samyam_tz_text = QLineEdit(''); self._samyam_tz_text.setMaximumWidth(55)
+        self._show_samyam_button = QPushButton('Show Samyam')
+        self._show_samyam_button.clicked.connect(self._show_samyam_results)
+        self._samyam_place_widget.locationResolved.connect(self._on_samyam_location_resolved)
+        self._samyam_input_widgets = [
+            self._samyam_dob_label, self._samyam_dob_text,
+            self._samyam_tob_label, self._samyam_tob_text,
+            self._samyam_place_label, self._samyam_place_widget,
+            self._samyam_lat_label, self._samyam_lat_text,
+            self._samyam_long_label, self._samyam_long_text,
+            self._samyam_tz_label, self._samyam_tz_text,
+            self._show_samyam_button,
+        ]
+        for widget in self._samyam_input_widgets:
+            self._comp_h_layout.addWidget(widget)
+            widget.setVisible(False)
+
+        self._compat_mode_group.buttonClicked.connect(self._compatibility_mode_changed)
         self._v_layout.addLayout(self._comp_h_layout)
-        self._comp_h_layout = QHBoxLayout()
-        self._show_hide_marriage_checkboxes(True)
-        self._v_layout.addLayout(self._comp_h_layout)
+        self._update_samyam_mode_availability()
+
+    def _update_samyam_mode_availability(self):
+        if not hasattr(self, '_samyam_compat_radio'):
+            return
+        allowed = self._gender_combo.currentIndex() in (0, 1)
+        self._samyam_compat_radio.setEnabled(allowed)
+        if not allowed and self._samyam_compat_radio.isChecked():
+            self._nakshathra_compat_radio.setChecked(True)
+        self._compatibility_mode_changed()
+
+    def _compatibility_mode_changed(self):
+        if not hasattr(self, '_nakshathra_compat_radio'):
+            return
+        in_tab = (hasattr(self, 'tabWidget') and
+                  self.tabWidget.currentIndex() == _compatibility_tab_start)
+        samyam_mode = (self._samyam_compat_radio.isChecked() and
+                       self._samyam_compat_radio.isEnabled())
+        nak_widgets = [self._mahendra_porutham_checkbox, self._vedha_porutham_checkbox,
+                       self._rajju_porutham_checkbox, self._sthree_dheerga_porutham_checkbox,
+                       self._min_score_label, self._min_score_combo]
+        for w in nak_widgets:
+            w.setVisible(in_tab and not samyam_mode)
+            w.setEnabled(not samyam_mode)
+        for w in self._samyam_input_widgets:
+            w.setVisible(in_tab and samyam_mode)
+        if hasattr(self, '_compatibility_stack'):
+            self._compatibility_stack.setCurrentIndex(1 if samyam_mode else 0)
+
+    def _on_samyam_location_resolved(self, record):
+        try:
+            loc = parse_location_record(record)
+            if loc is None:
+                return
+            if isinstance(loc, dict):
+                lat = loc.get('latitude', loc.get('lat'))
+                lon = loc.get('longitude', loc.get('lon'))
+                tz = loc.get('timezone', loc.get('time_zone'))
+            else:
+                vals = parse_location_tuple(loc)
+                lat, lon, tz = vals[1], vals[2], vals[3]
+            self._samyam_lat_text.setText(str(lat))
+            self._samyam_long_text.setText(str(lon))
+            self._samyam_tz_text.setText(str(tz))
+        except Exception:
+            # PlaceWidget already owns lookup/error UI; leave fields editable if parsing differs.
+            pass
+
+    def _show_samyam_results(self):
+        try:
+            y, m, d = [int(v.strip()) for v in self._samyam_dob_text.text().split(',')]
+            hh, mm, ss = [int(v.strip()) for v in self._samyam_tob_text.text().split(':')]
+            other_jd = utils.julian_day_number(drik.Date(y, m, d), (hh, mm, ss))
+            other_place = drik.Place(
+                self._samyam_place_text.text().strip(),
+                float(self._samyam_lat_text.text()),
+                float(self._samyam_long_text.text()),
+                float(self._samyam_tz_text.text()))
+            current_jd = self._birth_julian_day
+            current_place = self._horo.Place
+            if self._gender_combo.currentIndex() == 0:
+                boy_jd, boy_place, girl_jd, girl_place = current_jd, current_place, other_jd, other_place
+            else:
+                boy_jd, boy_place, girl_jd, girl_place = other_jd, other_place, current_jd, current_place
+            paapa = samya.get_paapa_samyam(boy_jd, boy_place, girl_jd, girl_place)
+            dosha = samya.get_dosha_samyam(boy_jd, boy_place, girl_jd, girl_place)
+            self._populate_samyam_tables(paapa, dosha)
+        except Exception as error:
+            QMessageBox.critical(self, self.resources.get('dosha_samyam_str', 'Dosha Samyam'), str(error))
+
+    def _set_samyam_row(self, table, row, label, value):
+        table.setItem(row, 0, QTableWidgetItem(str(label)))
+        table.setItem(row, 1, QTableWidgetItem(str(value)))
+
+    def _populate_samyam_tables(self, paapa, dosha):
+        r = self.resources
+        yes = r.get('yes_str', 'Yes'); no = r.get('no_str', 'No')
+        yn = lambda value: yes if value else no
+        self._paapa_samyam_table.setRowCount(6)
+        paapa_rows = [
+            (r.get('boy_str','Boy') + ' ' + r.get('total_str','Total'), paapa['boy_total']),
+            (r.get('girl_str','Girl') + ' ' + r.get('total_str','Total'), paapa['girl_total']),
+            (r.get('ratio_str','Ratio'), paapa['boy_to_girl_ratio']),
+            (r.get('basic_compatibility_str','Basic Compatibility'), yn(paapa['basic_compatible'])),
+            (r.get('strict_compatibility_str','Strict Compatibility'), yn(paapa['strict_compatible'])),
+            (r.get('overall_compatibility_str','Overall Compatibility'), yn(paapa['compatible'])),
+        ]
+        for row, item in enumerate(paapa_rows): self._set_samyam_row(self._paapa_samyam_table, row, *item)
+        comparison = dosha.get('comparison', {})
+        self._dosha_samyam_table.setRowCount(len(comparison) + 6)
+        row = 0
+        for house_no, item in comparison.items():
+            value = '%s / %s : %s' % (item['boy']['level'], item['girl']['level'], item['result'])
+            self._set_samyam_row(self._dosha_samyam_table, row,
+                                 r.get('bhava_str','Bhava') + ' ' + str(house_no), value)
+            row += 1
+        extras = [
+            (r.get('verdict_str','Verdict'), dosha['verdict']),
+            (r.get('boy_str','Boy') + ' ' + r.get('mangalya_str','Mangalya'), dosha['boy_mangalya']['level']),
+            (r.get('girl_str','Girl') + ' ' + r.get('mangalya_str','Mangalya'), dosha['girl_mangalya']['level']),
+            (r.get('boy_str','Boy') + ' ' + r.get('longevity_class_str','Longevity Class'), dosha['boy_longevity']['class']),
+            (r.get('girl_str','Girl') + ' ' + r.get('longevity_class_str','Longevity Class'), dosha['girl_longevity']['class']),
+            (r.get('dasha_sandhi_str','Dasha Sandhi'), yn(dosha['dasha_sandhi']['present'])),
+        ]
+        for item in extras:
+            self._set_samyam_row(self._dosha_samyam_table, row, *item); row += 1
+        self._paapa_samyam_table.resizeColumnsToContents()
+        self._dosha_samyam_table.resizeColumnsToContents()
+
     def _show_dhasa_options(self):
         self._current_dhasa_type_index = self._dhasa_type_combo.currentIndex()
         _dhasa_index = ( self._current_dhasa_index if self._current_dhasa_type_index==0
@@ -3721,6 +3916,9 @@ class ChartTabbed(QWidget):
                 self._sthree_dheerga_porutham_checkbox.setText(msgs['sthree_dheerga_match_str'])#.split()[0])
                 self._sthree_dheerga_porutham_checkbox.setStyleSheet('font-size:'+str(_main_ui_label_button_font_size)+'pt')
                 self._sthree_dheerga_porutham_checkbox.setToolTip(msgs['sthree_dheerga_tooltip_str'])
+                self._nakshathra_compat_radio.setText(msgs.get('nakshathra_compatibility_str', 'Nakshathra Compatibility'))
+                self._samyam_compat_radio.setText(msgs.get('paapa_samyam_str', 'Paapa Samyam') + ' / ' + msgs.get('dosha_samyam_str', 'Dosha Samyam'))
+                self._show_samyam_button.setText(msgs.get('show_samyam_str', 'Show Samyam'))
                 self._min_score_label.setText(msgs['min_score_label_str'])
                 self._min_score_label.setStyleSheet('font-size:'+str(_main_ui_label_button_font_size)+'pt')
                 self._min_score_label.setToolTip(msgs['min_score_tooltip_str'])
@@ -4665,52 +4863,106 @@ class ChartTabbed(QWidget):
                     _mrityu_info
                 )
             }
-    
+
         include_houses = True
         rows = 9
-        _aspect_values = [[str(ele) for ele in row] for row in strength.planet_aspect_relationship_table_pvr(planet_positions, include_houses=include_houses)]
+        asc_sign = planet_positions[0][1][0]
+        _aspect_values = [
+            [str(ele) for ele in row]
+            for row in strength.planet_aspect_relationship_table_pvr(
+                planet_positions,
+                include_houses=include_houses
+            )
+        ]
         planets = [''] + utils.PLANET_SHORT_NAMES[:9]
         if include_houses:
             rows = 21
-            planets += ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th']
-        new_list = [planets]
-        for i in range(len(_aspect_values)):
-            new_list.append([planets[i + 1]] + _aspect_values[i])
-        _aspect_values = new_list[:]
-        crp = const.compound_planet_relations[:]
-        crp_i = 0
-        hsp = const.house_strengths_of_planets[:]
-        _header_colors = ['black' for _ in range(rows + 1)]
-        _planet_relation_colors = ['black', 'red', 'orange', 'blue', 'lightgreen', 'darkgreen', 'black']
-        _rasi_relation_colors = ['red', 'orange', 'cyan', 'blue', 'lightgreen', 'darkgreen']
-        _aspect_colors = [[_planet_relation_colors[crp[p1][p2] + crp_i] if p1 < 9
-                           else _rasi_relation_colors[hsp[p2][p1 - 9]] for p1 in range(rows)] for p2 in range(9)]
-        new_list = [_header_colors]
-        for i in range(len(_aspect_colors)):
-            new_list.append([_header_colors[i + 1]] + _aspect_colors[i])
-        _aspect_colors = new_list[:]
-        _aspect_values = list(zip(*_aspect_values))
-        _aspect_colors = list(zip(*_aspect_colors))
-        _legends = [
-            [self.resources['adhisathru_str'] + ' / ' + self.resources['neecha_str'], self.resources['sathru_str'], self.resources['sama_str']],
-            [self.resources['sama_str'], self.resources['mithra_str'] + ' / ' + self.resources['uchcha_str'], self.resources['adhimitra_str'] + ' / ' + self.resources['swagraha_str']]
+            planets += [
+                self.resources['house_str'] + '-' + str(i)
+                for i in range(1, 13)
+            ]
+        _aspect_values = [planets] + [
+            [planets[i + 1]] + row
+            for i, row in enumerate(_aspect_values)
         ]
-    
+        crp = const.compound_planet_relations
+        hsp = const.house_strengths_of_planets
+        _header_styles = [
+            ('black', False, False)
+            for _ in range(rows + 1)
+        ]
+        _aspect_styles = [_header_styles]
+        for p in range(9):
+            # First column contains the aspecting planet name.
+            _row_styles = [
+                ('black', False, False)
+            ]
+            for target in range(rows):
+                if target < 9:
+                    # Planet -> planet
+                    relation = crp[p][target]
+                    style = const.planet_relation_styles.get(
+                        relation,
+                        ('black', False, False)
+                    )
+                else:
+                    # Planet -> house/sign
+                    house_no = target - 9
+                    sign = (asc_sign + house_no) % 12
+                    relation = hsp[p][sign]
+                    style = const.house_relation_styles.get(
+                        relation,
+                        ('black', False, False)
+                    )
+                _row_styles.append(style)
+            _aspect_styles.append(_row_styles)
+        # Existing table code expects the table transposed.
+        _aspect_values = list(zip(*_aspect_values))
+        _aspect_styles = list(zip(*_aspect_styles))
+        _legends = [
+            [
+                self.resources['adhisathru_str'] + ' / ' +
+                self.resources['neecha_str'],
+                self.resources['sathru_str'],
+                self.resources['sama_str']
+            ],
+            [
+                self.resources['sama_str'],
+                self.resources['mithra_str'] + ' / ' +
+                self.resources['uchcha_str'],
+                self.resources['adhimitra_str'] + ' / ' +
+                self.resources['swagraha_str']
+            ]
+        ]
         v_layout = QVBoxLayout()
         gl = QGridLayout()
+        # Legend uses the same styles as the cells.
+        _legend_styles = const.legend_styles
         clr = 0
         for r in range(2):
             for c in range(3):
-                lbl = QLabel(_rasi_relation_colors[clr] + ':' + _legends[r][c])
-                lbl.setStyleSheet('font-weight:bold; color:' + _rasi_relation_colors[clr])
+                color, bold, italic = _legend_styles[clr]
+                lbl = QLabel(_legends[r][c])
+                style = 'color:' + color + '; '
+                if bold:
+                    style += 'font-weight:bold; '
+                if italic:
+                    style += 'font-style:italic; '
+                lbl.setStyleSheet(style)
                 gl.addWidget(lbl, r, c)
                 clr += 1
-        v_layout.addWidget(LabelGrid(data=_aspect_values, colors=_aspect_colors, label_font_size=12))
+        v_layout.addWidget(
+            LabelGrid(
+                data=_aspect_values,
+                styles=_aspect_styles,
+                label_font_size=12,
+                set_labels_bold=False
+            )
+        )
         _widget = QWidget()
         v_layout.addLayout(gl)
         _widget.setLayout(v_layout)
         _aspect_widgets = [_widget]
-    
         _aspect_title = self.resources['planet_aspects_relations_str']
         _aspect_dict = {
             self.resources['planet_aspects_relations_str']: (
@@ -5773,12 +6025,11 @@ class ChartTabbed(QWidget):
             dhasa_type_index, tab_str, dob, tob, place, **show_dhasa_kwargs)
         return
     def _show_hide_marriage_checkboxes(self,_show = True):
-        self._mahendra_porutham_checkbox.setVisible(_show)
-        self._vedha_porutham_checkbox.setVisible(_show)
-        self._rajju_porutham_checkbox.setVisible(_show)
-        self._sthree_dheerga_porutham_checkbox.setVisible(_show)
-        self._min_score_label.setVisible(_show)
-        self._min_score_combo.setVisible(_show)
+        if hasattr(self, '_nakshathra_compat_radio'):
+            self._nakshathra_compat_radio.setVisible(_show)
+            self._samyam_compat_radio.setVisible(_show)
+        self._compatibility_mode_changed()
+
     def _update_shad_bala_table_information(self):
         tab_str,_chart_title_separator = self._get_tab_chart_prefix()
         tab_name = tab_str+self.resources['shad_bala_str']
@@ -5850,12 +6101,12 @@ class ChartTabbed(QWidget):
             tab_title_str = self.resources[_chart_names[chart_index]]+'-'+tab_str
         self.tabWidget.setTabText(_argala_tab_start,tab_title_str)
         if chart_index==_mixed_chart_index:
-            _,chart_1d,_ = self._horo.get_horoscope_information_for_mixed_chart(chart_index_1=chart_index_1,
+            _,chart_1d,asc_house = self._horo.get_horoscope_information_for_mixed_chart(chart_index_1=chart_index_1,
                                 chart_method_1=chart_method_1,chart_index_2=chart_index_2,chart_method_2=chart_method_2,
                                 varnada_method=self._varnada_method_index,
                                 dhasa_progression_correction=self.dhasa_progression_correction)
         else:
-            _,chart_1d,_ = self._horo.get_horoscope_information_for_chart(chart_index,chart_method,
+            _,chart_1d,asc_house = self._horo.get_horoscope_information_for_chart(chart_index,chart_method,
                                                                           divisional_chart_factor=dcf,
                                                base_rasi=base_rasi,count_from_end_of_sign=count_from_end_of_sign,
                                                varnada_method=self._varnada_method_index,
@@ -5873,7 +6124,7 @@ class ChartTabbed(QWidget):
                 v_planets = '\n'.join(planet_names[int(p)] for p in v_planets if p.strip() !='' and p.strip() !=const._ascendant_symbol)
                 self._argala_table2.setItem(row,col,QTableWidgetItem(v_planets))
         for row in range(row_count_1):
-            raasi = rasi_names_en[row]
+            raasi = rasi_names_en[(asc_house + row) % 12]
             self._argala_table1.setVerticalHeaderItem(row,QTableWidgetItem(raasi))
             self._argala_table1.resizeRowToContents(row)
             self._argala_table2.setVerticalHeaderItem(row,QTableWidgetItem(raasi))
@@ -6171,7 +6422,8 @@ class ChartTabbed(QWidget):
         self._shodhaya_table1.update()
         row_count = self._shodhaya_table2.rowCount()
         col_count = self._shodhaya_table2.columnCount()
-        row_names = [self.resources['graha_pinda_str'],self.resources['raasi_pinda_str'],self.resources['shodhaya_pinda_str']]
+        ### V5.0.7 raasi/graha row header swapped and Lagna added
+        row_names = [self.resources['raasi_pinda_str'],self.resources['graha_pinda_str'],self.resources['shodhaya_pinda_str']]
         for p in range(col_count):
             self._shodhaya_table2.setItem(0,p,QTableWidgetItem(str(raasi_pindas[p])))
             self._shodhaya_table2.setItem(1,p,QTableWidgetItem(str(graha_pindas[p])))
@@ -6180,7 +6432,10 @@ class ChartTabbed(QWidget):
             self._shodhaya_table2.setVerticalHeaderItem(row,QTableWidgetItem(row_names[row]))
             self._shodhaya_table2.resizeRowToContents(row)
         for p in range(col_count):
-            self._shodhaya_table2.setHorizontalHeaderItem(p,QTableWidgetItem(self._horo._get_planet_list()[0][p]))
+            if p == col_count-1:
+                self._shodhaya_table2.setHorizontalHeaderItem(p,QTableWidgetItem(self.resources['ascendant_str']))
+            else:    
+                self._shodhaya_table2.setHorizontalHeaderItem(p,QTableWidgetItem(self._horo._get_planet_list()[0][p]))
             self._shodhaya_table2.resizeColumnToContents(p)
         self._shodhaya_table2.horizontalHeader().setStyleSheet("QHeaderView { font-weight: bold }")
         self._shodhaya_table2.verticalHeader().setStyleSheet("QHeaderView { font-weight: bold }")

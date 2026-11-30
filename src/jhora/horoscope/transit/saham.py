@@ -243,7 +243,6 @@ def gaurava_saham(jd_at_dob, place, dhasa_progression_correction=0.0):
     
 def pithri_saham(jd_at_dob, place, dhasa_progression_correction=0.0):
     """
-        TODO: JHora book says jupiter-moon+sun
         Internet says: sun-moon+jupiter - which is right. We follow JHora book - but does not match with JHora s/w.
     """
     # 10 Pitri Father Saturn – Sun + Lagna
@@ -264,7 +263,6 @@ def pithri_saham(jd_at_dob, place, dhasa_progression_correction=0.0):
     
 def rajya_saham(jd_at_dob, place, dhasa_progression_correction=0.0):
     """
-        TODO: JHora book says jupiter-moon+sun
         Internet says: sun-moon+jupiter - which is right. We follow JHora book - but does not match with JHora s/w.
     """
 # 11 Rajya Kingdom Saturn – Sun + Lagna

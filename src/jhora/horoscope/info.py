@@ -22,15 +22,6 @@
     Release History
     V4.8.6 - added call to drik.get_planet_speed_sign - to show show stationay/retrograde planets
 """
-"""
-    TODO: Check use of julian_day vs julian_years if used consistently
-    For example: Special Lagna/Ascendant Calculations require jd_years or years/months/60hrs and new tob
-"""
-"""
-    TODO: When selecting Janma, Annual, Tithi Pravesha - which TABS should it be applied and which ones not
-    For example only charts? Dhasa Bhukthi as well, how about other TABS line dosha, compatibility etc
-    Which TABS should always be based on NATAL CHART?
-"""
 import time
 import swisseph as swe
 from datetime import date

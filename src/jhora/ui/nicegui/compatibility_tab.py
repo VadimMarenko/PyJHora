@@ -32,10 +32,10 @@ other over time.
 """
 from nicegui import ui, app, run
 from jhora import const, utils
-from jhora.horoscope.match import compatibility
+from jhora.horoscope.match import compatibility, samya
 from components import (render_page_title, navigation_header, render_control_bar, ensure_default_state, calc_lock,
                         res_str, safe_notify, ignore_disconnected_client, DelayedBusyIndicator,
-                        render_footer, print_button, run_io_bound_ctx, )
+                        render_footer, print_button, run_io_bound_ctx, search_places_in_db, )
 import print_registry
 drik = utils.hora_engine_proxy
 _STAR_COUNT = 27
@@ -48,6 +48,74 @@ _PAADHAM_COUNT = 4
 # that number needs to change (both the live print view and the central-dialog headless view read
 # this same constant, so they cannot drift out of sync with each other on this).
 _MATCHES_PER_PRINT_ROW = 3
+# NICEGUI_SAMYAM_INTEGRATION_V1
+
+def _samyam_locked(boy_jd, boy_place, girl_jd, girl_place):
+    """Run both public Samyam APIs under the shared engine lock."""
+    with calc_lock():
+        return (
+            samya.get_paapa_samyam(boy_jd, boy_place, girl_jd, girl_place),
+            samya.get_dosha_samyam(boy_jd, boy_place, girl_jd, girl_place),
+        )
+
+
+def _samyam_value(value):
+    if isinstance(value, float):
+        return f'{value:.3f}'.rstrip('0').rstrip('.')
+    return str(value).replace('_', ' ').title()
+
+
+def _samyam_table_html(title, rows, headers=None):
+    th = 'border:1px solid #5c3a21;padding:5px 8px;background:#f0fdf4;text-align:left;white-space:nowrap;'
+    td = 'border:1px solid #d1d5db;padding:5px 8px;white-space:nowrap;'
+    html = [f'<div class="font-bold text-green-700 mb-1">{title}</div>',
+            '<table style="border-collapse:collapse;width:max-content;max-width:none;table-layout:auto;">']
+    if headers:
+        html.append('<tr>' + ''.join(f'<th style="{th}">{h}</th>' for h in headers) + '</tr>')
+    for row in rows:
+        # A leading boolean is an internal formatting flag; bold the whole result row.
+        bold_row = bool(row and isinstance(row[0], bool) and row[0])
+        values = row[1:] if row and isinstance(row[0], bool) else row
+        row_style = 'font-weight:700;' if bold_row else ''
+        html.append('<tr style="' + row_style + '">' +
+                    ''.join(f'<td style="{td}">{_samyam_value(v)}</td>' for v in values) + '</tr>')
+    html.append('</table>')
+    return ''.join(html)
+
+
+def _paapa_samyam_html(result):
+    yes = res_str('yes_str', 'Yes'); no = res_str('no_str', 'No')
+    yn = lambda v: yes if v else no
+    rows = [
+        (res_str('boy_str', 'Boy') + ' ' + res_str('total_str', 'Total'), result['boy_total']),
+        (res_str('girl_str', 'Girl') + ' ' + res_str('total_str', 'Total'), result['girl_total']),
+        (res_str('ratio_str', 'Ratio'), result['boy_to_girl_ratio']),
+        (res_str('basic_compatibility_str', 'Basic Compatibility'), yn(result['basic_compatible'])),
+        (res_str('strict_compatibility_str', 'Strict Compatibility'), yn(result['strict_compatible'])),
+        (True, res_str('overall_compatibility_str', 'Overall Compatibility'), yn(result['compatible'])),
+    ]
+    return _samyam_table_html(res_str('paapa_samyam_str', 'Paapa Samyam'), rows)
+
+
+def _dosha_samyam_html(result):
+    rows = []
+    for house_no, item in result['comparison'].items():
+        rows.append((house_no, item['boy']['level'], item['girl']['level'], item['result']))
+    rows += [
+        (True, res_str('verdict_str', 'Verdict'), '', '', result['verdict']),
+        (res_str('boy_str', 'Boy') + ' ' + res_str('mangalya_str', 'Mangalya'), '', '', result['boy_mangalya']['level']),
+        (res_str('girl_str', 'Girl') + ' ' + res_str('mangalya_str', 'Mangalya'), '', '', result['girl_mangalya']['level']),
+        (res_str('boy_str', 'Boy') + ' ' + res_str('longevity_class_str', 'Longevity Class'), '', '', result['boy_longevity']['class']),
+        (res_str('girl_str', 'Girl') + ' ' + res_str('longevity_class_str', 'Longevity Class'), '', '', result['girl_longevity']['class']),
+        (res_str('dasha_sandhi_str', 'Dasha Sandhi'), '', '', res_str('yes_str', 'Yes') if result['dasha_sandhi']['present'] else res_str('no_str', 'No')),
+        (True, res_str('overall_compatibility_str', 'Overall Compatibility'), '', '',
+         res_str('yes_str', 'Yes') if result['overall_compatible'] else res_str('no_str', 'No')),
+    ]
+    return _samyam_table_html(
+        res_str('dosha_samyam_str', 'Dosha Samyam'), rows,
+        (res_str('bhava_str', 'Bhava'), res_str('boy_str', 'Boy'),
+         res_str('girl_str', 'Girl'), res_str('compensation_str', 'Compensation')))
+
 def _south_style():
     """Returns True if the chart style stored by the Kundali page is a South Indian style, False
     otherwise. Selects the South (Tamil-style) or North (percentage) compatibility rules.
@@ -159,26 +227,52 @@ def compatibility_page():
         # Row 2 never wraps: its widgets keep their width and the row scrolls sideways on a narrow window.
         w['row2'].classes(add='flex-nowrap overflow-x-auto', remove='flex-wrap')
         with w['row2']:
-            star = ui.select({i + 1: utils.NAKSHATRA_LIST[i] for i in range(_STAR_COUNT)}, value=1,
-                             label=res_str('birth_star_str', 'Birth Star')).props('outlined dense').classes('w-44 shrink-0')
-            paadham = ui.select({i: str(i) for i in range(1, _PAADHAM_COUNT + 1)}, value=1,
-                                label=res_str('paadham_str', 'Paadham')).props('outlined dense').classes('w-24 shrink-0')
-            mahendra = ui.checkbox(res_str('mahendra_match_str', 'Mahendra Porutham'), value=False) \
-                .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
-            vedha = ui.checkbox(res_str('vedha_match_str', 'Vedha Porutham'), value=False) \
-                .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
-            rajju = ui.checkbox(res_str('rajju_match_str', 'Rajju Porutham'), value=False) \
-                .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
-            sthree = ui.checkbox(res_str('sthree_dheerga_match_str', 'Sthree Dheerga Porutham'), value=False) \
-                .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
-            min_score = ui.number(label=res_str('minimum_score_str', 'Minimum Score'), value=0.0, step=1.0) \
-                .props('outlined dense').classes('w-32 shrink-0')
-        with ui.row().classes('w-full gap-6 items-start flex-nowrap no-print'):
+            mode = ui.radio({
+                'nakshathra': res_str('nakshathra_compatibility_str', 'Nakshathra Compatibility'),
+                'samyam': res_str('paapa_samyam_str', 'Paapa Samyam') + ' / ' + res_str('dosha_samyam_str', 'Dosha Samyam'),
+            }, value='nakshathra').props('inline dense').classes('shrink-0 whitespace-nowrap')
+            nak_controls = ui.row().classes('items-center gap-1.5 flex-nowrap shrink-0')
+            with nak_controls:
+                star = ui.select({i + 1: utils.NAKSHATRA_LIST[i] for i in range(_STAR_COUNT)}, value=1,
+                                 label=res_str('birth_star_str', 'Birth Star')).props('outlined dense').classes('w-44 shrink-0')
+                paadham = ui.select({i: str(i) for i in range(1, _PAADHAM_COUNT + 1)}, value=1,
+                                    label=res_str('paadham_str', 'Paadham')).props('outlined dense').classes('w-24 shrink-0')
+                mahendra = ui.checkbox(res_str('mahendra_match_str', 'Mahendra Porutham'), value=False) \
+                    .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
+                vedha = ui.checkbox(res_str('vedha_match_str', 'Vedha Porutham'), value=False) \
+                    .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
+                rajju = ui.checkbox(res_str('rajju_match_str', 'Rajju Porutham'), value=False) \
+                    .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
+                sthree = ui.checkbox(res_str('sthree_dheerga_match_str', 'Sthree Dheerga Porutham'), value=False) \
+                    .props('dense').classes('text-xs shrink-0 whitespace-nowrap')
+                min_score = ui.number(label=res_str('minimum_score_str', 'Minimum Score'), value=0.0, step=1.0) \
+                    .props('outlined dense').classes('w-32 shrink-0')
+            samyam_controls = ui.row().classes('items-center gap-1.5 flex-nowrap shrink-0')
+            with samyam_controls:
+                other_dob = ui.input(res_str('date_of_birth_str', 'Date of Birth'), value='').props('outlined dense').classes('w-32 shrink-0')
+                other_tob = ui.input(res_str('time_of_birth_str', 'Time of Birth'), value='').props('outlined dense').classes('w-24 shrink-0')
+                other_place = ui.input(res_str('place_str', 'Place'), value='').props('outlined dense clearable debounce="300"').classes('w-48 shrink-0')
+                with other_place:
+                    other_place_menu = ui.menu().props('no-parent-event max-height="300px"').classes('w-64')
+                    with other_place_menu:
+                        other_place_suggestions = ui.column().classes('gap-0 w-full')
+                other_lat = ui.input(res_str('latitude_str', 'Latitude'), value='').props('outlined dense').classes('w-24 shrink-0')
+                other_lon = ui.input(res_str('longitude_str', 'Longitude'), value='').props('outlined dense').classes('w-24 shrink-0')
+                other_tz = ui.input(res_str('timezone_offset_str', 'Time Zone'), value='').props('outlined dense').classes('w-20 shrink-0')
+                show_samyam_button = ui.button(res_str('show_samyam_str', 'Show Samyam')).props('dense').classes('bg-green-600 text-white font-bold px-3 shrink-0')
+            samyam_controls.set_visibility(False)
+        nak_results = ui.row().classes('w-full gap-6 items-start flex-nowrap no-print')
+        with nak_results:
             with ui.column().classes('w-80 shrink-0 gap-1'):
                 ui.label(res_str('matching_stars_str', 'Matching Nakshatras')).classes('font-bold text-green-700')
                 match_list = ui.column().classes('max-h-[640px] overflow-y-auto gap-1 border rounded p-2 bg-gray-50')
             with ui.column().classes('flex-1') as detail_col:
                 detail_table = ui.column().classes('w-full')
+        samyam_results = ui.row().classes('w-full gap-4 items-start flex-nowrap overflow-x-auto print-side-by-side')
+        with samyam_results:
+            paapa_result = ui.column().classes('w-fit min-w-0 shrink-0')
+            dosha_result = ui.column().classes('w-fit min-w-0 shrink-0')
+        samyam_results.set_visibility(False)
         # 'print-only' (components.py's utility): hidden on screen, shown ONLY for print - lists
         # EVERY matching partner found (all of state['matches']), not just the one currently
         # selected in detail_table above - see the module docstring for the explicit scope decision
@@ -192,6 +286,87 @@ def compatibility_page():
         # and fixed for amsa_ruler_tab.py's and 12 other pages' identical pattern.
         print_container = ui.column().classes('w-full gap-4 print-only single-chart-print-block')
     state = {'matches': [], 'south': True, 'birth_key': None, 'setting_star': False}
+    place_search = {'seq': 0}
+
+    def apply_other_place(label, lat, lon, tz):
+        place_search['seq'] += 1
+        other_place.value = label
+        other_lat.value = str(lat); other_lon.value = str(lon); other_tz.value = str(tz)
+        other_place_menu.close()
+
+    def search_other_place(e):
+        text = (other_place.value or '').strip()
+        place_search['seq'] += 1
+        seq = place_search['seq']
+        if len(text) < 2:
+            other_place_menu.close(); return
+        rows = search_places_in_db(text)
+        if seq != place_search['seq']:
+            return
+        other_place_suggestions.clear()
+        if not rows:
+            other_place_menu.close(); return
+        with other_place_suggestions:
+            for row in rows[:10]:
+                label, lat, lon, tz = row[0], row[1], row[2], row[3]
+                ui.item(label, on_click=lambda l=label, la=lat, lo=lon, t=tz:
+                        apply_other_place(l, la, lo, t)).classes('cursor-pointer hover:bg-gray-100')
+        other_place_menu.open()
+
+    def update_mode():
+        samyam_ok = gender_select.value in (0, 1)
+        if not samyam_ok and mode.value == 'samyam':
+            mode.value = 'nakshathra'
+        samyam_mode = mode.value == 'samyam' and samyam_ok
+        nak_controls.set_visibility(not samyam_mode)
+        samyam_controls.set_visibility(samyam_mode)
+        nak_results.set_visibility(not samyam_mode)
+        samyam_results.set_visibility(samyam_mode)
+        w['calculate_button'].set_visibility(not samyam_mode)
+
+    @ignore_disconnected_client
+    async def compute_samyam():
+        if busy.is_busy:
+            safe_notify(res_str('computing_str', 'Computing... please wait.'), type='warning')
+            return
+        try:
+            dv = w['dob_input'].value.strip(); tv = w['tob_input'].value.strip()
+            y, m, d = map(int, dv.split(',')); tp = [int(x) for x in tv.split(':')]
+            current_jd = utils.julian_day_number(drik.Date(y, m, d), tuple((tp + [0])[:3]))
+            current_place = drik.Place(
+                (w['place_select'].value or 'Chennai').strip(), float(w['lat_input'].value),
+                float(w['lon_input'].value), float(w['tz_input'].value), 0.0)
+            oy, om, od = map(int, other_dob.value.strip().split(','))
+            otp = [int(x) for x in other_tob.value.strip().split(':')]
+            other_jd = utils.julian_day_number(drik.Date(oy, om, od), tuple((otp + [0])[:3]))
+            other_place_obj = drik.Place(
+                (other_place.value or '').strip(), float(other_lat.value), float(other_lon.value),
+                float(other_tz.value), 0.0)
+            if gender_select.value == 0:
+                args = (current_jd, current_place, other_jd, other_place_obj)
+            else:
+                args = (other_jd, other_place_obj, current_jd, current_place)
+        except Exception as ex:
+            safe_notify(f"{res_str('dosha_samyam_str', 'Dosha Samyam')}: {ex}", type='negative')
+            return
+        try:
+            result = await busy.run(_samyam_locked, *args,
+                wait_text=res_str('computing_str', 'Computing... please wait.'))
+        except Exception as ex:
+            safe_notify(f"{res_str('dosha_samyam_str', 'Dosha Samyam')}: {ex}", type='negative')
+            return
+        if result is DelayedBusyIndicator.STOPPED:
+            return
+        paapa, dosha = result
+        paapa_result.clear(); dosha_result.clear()
+        with paapa_result:
+            ui.html(_paapa_samyam_html(paapa)).classes('w-fit max-w-none')
+        with dosha_result:
+            ui.html(_dosha_samyam_html(dosha)).classes('w-fit max-w-none')
+
+    other_place.on_value_change(search_other_place)
+    show_samyam_button.on('click', compute_samyam)
+    mode.on_value_change(lambda e: update_mode())
     def refresh_score_defaults():
         south = _south_style()
         state['south'] = south
@@ -320,10 +495,11 @@ def compatibility_page():
             show_match(matches[0])
         else:
             detail_table.clear()
-    gender_select.on_value_change(lambda e: compute())
+    gender_select.on_value_change(lambda e: (update_mode(), compute() if mode.value == 'nakshathra' else None))
     star.on_value_change(lambda e: None if state['setting_star'] else compute())
     paadham.on_value_change(lambda e: None if state['setting_star'] else compute())
     refresh_score_defaults()
+    update_mode()
     ui.timer(0.1, compute, once=True)
     render_footer()
 async def _build_print_section(container, dob, tob, place_val, lat_val, lon_val, tz_val, sub_option_value):

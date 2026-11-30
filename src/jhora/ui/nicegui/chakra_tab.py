@@ -112,7 +112,7 @@ def chakra_page():
         if circle:s.append(f'<circle cx="{X(5)}" cy="{Y(5)}" r="68" fill="none" stroke="#4b2e1f" stroke-width="2"/>')
         for a,b in lines:s.append(f'<line x1="{X(a[0])}" y1="{Y(a[1])}" x2="{X(b[0])}" y2="{Y(b[1])}" stroke="#4b2e1f" stroke-width="2"/>')
         for k,(x,y) in pos.items():
-            actual=((base-1)+(k-1))%28+1; txt=stars[actual-1]
+            actual=(utils.nakshatra_27_to_28_index(base)+(k-1))%28+1; txt=stars[actual-1]
             if actual in pm: txt += '\n' + '\n'.join(pm[actual])
             s.append(svg_text_lines(X(x)+3, Y(y)-3, txt, font_size=font_size, line_height=line_height))
         svg_finish(s)
@@ -130,7 +130,17 @@ def chakra_page():
                         ui.label(text).classes('w-20 h-16 border border-gray-300 p-1 text-xs whitespace-pre-line')
     def kota(pp,retro,bs,bp):
         from jhora.horoscope.chart import house
-        stars=star_names(); rows=[[stars[((bs-1)+(e-1))%28] for e in r] for r in const.kota_chakra_star_placement_from_birth_star]
+        stars = star_names()
+        # bs is normal 1..27 nakshatra numbering.
+        # Convert it to its index in the 28-star Kota order containing Abhijit.
+        birth_star_index = utils.nakshatra_27_to_28_index(bs)
+        rows = [
+            [
+                stars[(birth_star_index + (e - 1)) % 28]
+                for e in r
+            ]
+            for r in const.kota_chakra_star_placement_from_birth_star
+        ]
         for p,(h,l) in pp:
             sn=utils.NAKSHATRA_SHORT_LIST[utils.nakshatra_pada(h*30+l)[0]-1]
             for row in rows:
@@ -191,11 +201,11 @@ def chakra_page():
                 import math
                 s.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#4b2e1f" stroke-width="2"/>')
                 for q,k in enumerate(inner):
-                    a=math.radians(45+q*90);actual=((bs-1)+(k-1))%28+1;txt=stars[actual-1] + (('\n' + '\n'.join(pm.get(actual,[]))) if pm.get(actual) else ''); s.append(svg_text_lines(cx+40*math.cos(a), cy-40*math.sin(a), txt, font_size=10, fill='#174ea6'))
+                    a=math.radians(45+q*90);actual=(utils.nakshatra_27_to_28_index(bs)+(k-1))%28+1;txt=stars[actual-1] + (('\n' + '\n'.join(pm.get(actual,[]))) if pm.get(actual) else ''); s.append(svg_text_lines(cx+40*math.cos(a), cy-40*math.sin(a), txt, font_size=10, fill='#174ea6'))
                 for q,row in enumerate(outer):
                     a=math.radians(45+q*45);x2=cx+275*math.cos(a);y2=cy-275*math.sin(a);s.append(f'<line x1="{cx+r*math.cos(a)}" y1="{cy-r*math.sin(a)}" x2="{x2}" y2="{y2}" stroke="#4b2e1f"/>')
                     for z,k in enumerate(row,1):
-                        actual=((bs-1)+(k-1))%28+1;txt=stars[actual-1] + (('\n' + '\n'.join(pm.get(actual,[]))) if pm.get(actual) else ''); rr=r+z*58; s.append(svg_text_lines(cx+rr*math.cos(a), cy-rr*math.sin(a), txt, font_size=10, fill='#174ea6'))
+                        actual=(utils.nakshatra_27_to_28_index(bs)+(k-1))%28+1;txt=stars[actual-1] + (('\n' + '\n'.join(pm.get(actual,[]))) if pm.get(actual) else ''); rr=r+z*58; s.append(svg_text_lines(cx+rr*math.cos(a), cy-rr*math.sin(a), txt, font_size=10, fill='#174ea6'))
                 direction_keys=['kaala_chakra_southeast_str','kaala_chakra_east_str','kaala_chakra_northeast_str','kaala_chakra_north_str','kaala_chakra_northwest_str','kaala_chakra_west_str','kaala_chakra_southwest_str','kaala_chakra_south_str']
                 for q,key in enumerate(direction_keys):
                     a=math.radians(45+q*45); rr=315; label=res_str(key,key.replace('kaala_chakra_','').replace('_str','').replace('_',' ').title())

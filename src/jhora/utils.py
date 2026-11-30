@@ -230,12 +230,6 @@ def _get_location(place_name=None):
             _time_zone = round(result[2],2)
             result = [place_name,_latitude,_longitude,_time_zone]
             print('google result',result)
-            """ TODO: To save in database
-            result should be converted to the CSV format in world_cities file
-            Country, place, lat, long, timezone string, timezone hours
-            from place_name we should extract country and place name
-            And somehow we should get timezone string
-            """
             if ',' in place_name:
                 _city,_country = place_name.split(','); _tz_str = ''
                 #print('city,country',_city,_country)
@@ -931,7 +925,6 @@ def udhayadhi_nazhikai(jd,place):
     import math
     _,_,_,birth_time_hrs = jd_to_gregorian(jd)
     sunrise_time_in_float_hours = sunrise(jd, place)[0]
-    """ TODO If birthtime < sunrise then it is from previous day sun rise """
     time_diff = birth_time_hrs - sunrise_time_in_float_hours
     if birth_time_hrs < sunrise_time_in_float_hours:
         sunrise_time_in_float_hours = sunrise(jd-1, place)[0]
@@ -1116,19 +1109,55 @@ def _convert_1d_house_data_to_2d(rasi_1d,chart_type=None):
             if rasi_2d[i][j] == 'X':
                 rasi_2d[i][j] = ''
     return rasi_2d
-get_prasna_lagna_KP_249_for_rasi_chart = lambda kp_no: const.prasna_kp_249_dict[kp_no][0]
-get_prasna_lagna_KP_249_for_varga_chart = lambda kp_no,varga_no=1: \
-    int(0.5*(const.prasna_kp_249_dict[kp_no][2]+const.prasna_kp_249_dict[kp_no][3])//(30.0/varga_no))%12 if varga_no>1 \
-    else get_prasna_lagna_KP_249_for_rasi_chart(kp_no)
+def get_prasna_lagna_KP_249_for_rasi_chart(kp_no):
+    if not 1 <= kp_no <= 249:
+        raise ValueError("KP Prasna number must be 1..249")
+    return const.prasna_kp_249_dict[kp_no][0]
+def get_prasna_lagna_KP_249_for_varga_chart(kp_no,varga_no=1):
+    if not 1 <= kp_no <= 249:
+        raise ValueError("KP Prasna number must be 1..249")
+    if varga_no > 1:
+        return int(0.5*(const.prasna_kp_249_dict[kp_no][2] + 
+                        const.prasna_kp_249_dict[kp_no][3])//(30.0/varga_no))%12
+    else:
+        return get_prasna_lagna_KP_249_for_rasi_chart(kp_no)
 
-get_prasna_lagna_108_for_rasi_chart = lambda kp_no: kp_no//9
-get_prasna_lagna_108_for_navamsa = lambda kp_no: 11 if (kp_no%12==0) else (kp_no%12)-1 
-get_prasna_lagna_108_for_varga_chart = lambda nadi_no,varga_no=1: \
-    get_prasna_lagna_108_for_rasi_chart(nadi_no) if varga_no==1 else \
-    (get_prasna_lagna_108_for_navamsa(nadi_no) if varga_no==9 else int(nadi_no//(108/varga_no))%12)
-get_prasna_lagna_nadi_for_rasi_chart = lambda nadi_no: nadi_no//150
-get_prasna_lagna_nadi_for_varga_chart = lambda nadi_no,varga_no=1: \
-    int(nadi_no//(150/varga_no))%12 if varga_no>1 else get_prasna_lagna_nadi_for_rasi_chart(nadi_no)
+def get_prasna_lagna_108_for_rasi_chart(kp_no):
+    if not 1 <= kp_no <= 108:
+        raise ValueError("Prasna number must be 1..108")
+    return (kp_no - 1) // 9
+
+def get_prasna_lagna_108_for_navamsa(kp_no):
+    if not 1 <= kp_no <= 108:
+        raise ValueError("Prasna number must be 1..108")
+    return (kp_no - 1) % 12
+
+def get_prasna_lagna_108_for_varga_chart(kp_no, varga_no=1):
+    if not 1 <= kp_no <= 108:
+        raise ValueError("Prasna number must be 1..108")
+
+    if varga_no == 1:
+        return (kp_no - 1) // 9
+
+    if varga_no == 9:
+        return (kp_no - 1) % 12
+
+    return int((kp_no - 1) // (108 / varga_no)) % 12
+
+def get_prasna_lagna_nadi_for_rasi_chart(nadi_no):
+    if not 1 <= nadi_no <= 1800:
+        raise ValueError("Nadi Prasna number must be 1..1800")
+    return (nadi_no - 1) // 150
+
+def get_prasna_lagna_nadi_for_varga_chart(nadi_no, varga_no=1):
+    if not 1 <= nadi_no <= 1800:
+        raise ValueError("Nadi Prasna number must be 1..1800")
+
+    if varga_no == 1:
+        return (nadi_no - 1) // 150
+
+    return int((nadi_no - 1) // (150 / varga_no)) % 12
+
 # Get row,col of the element that contains a string
 get_2d_list_index = lambda matrix,search_string,contains_in_element=False: next((i, j) for i, row in enumerate(matrix) \
                         for j, element in enumerate(row) if (contains_in_element and search_string in element) \
@@ -3016,7 +3045,12 @@ def _tuple_to_jd(t):
 def _jd_to_tuple(jd_val):
     return jd_to_gregorian(jd_val)
 
-def get_dhasa_lord_resource_name(dhasa_name,lord,dhasa_type=None):
+def get_dhasa_lord_resource_name(dhasa_name,lord,dhasa_type=None, forced_lord_type=None):
+    if forced_lord_type and forced_lord_type.lower() == "planet":
+        return PLANET_NAMES[lord]
+
+    if forced_lord_type and forced_lord_type.lower() == "raasi":
+        return RAASI_LIST[lord]
     import sys
     self_module = sys.modules[__name__]   # forces attribute access through _LangAwareModule.__getattribute__
     if dhasa_type is None:
@@ -3163,19 +3197,22 @@ hora_engine_proxy = _HoraEngineProxy()
 def astro_engine_is_drik()->bool:
     return const.astrology_model_default == const.ASTROLOGY_MODELS.DRIK
 
+# V5.0.7 change
+def nakshatra_27_to_28_index(star_number):
+    """Return the zero-based position of a normal 1..27 nakshatra in the
+    28-star chakra order that inserts Abhijit after Uttara Ashadha.
+    """
+    if not 1 <= int(star_number) <= 27:
+        raise ValueError('star_number must be in 1..27')
+    return const.abhijit_order_of_stars.index(int(star_number) - 1)
 
 if __name__ == "__main__":
-    print(julian_day_number((499, 3, 20), (12, 0, 0)))
-    print(len(all_chart_planets))
-    exit()
-    import time
-    start_time = time.time()
-    from jhora.panchanga.drik import Date,Place
-    dob = Date(-1,1,1); tob = (8,30,0); place = Place('Chicago,US', 41.85, -87.65, -5.0)
-    jd_local = julian_day_number(dob, tob)
-    print(get_place_timezone_offset(41.85, -87.65, jd_local),time.time()-start_time)
-    exit()
-    use_database_for_world_cities(True)
-    print(get_location("Pune"))
-    print(search_places_contains("Vadalur", limit=10))
-    print(search_places_contains("Inverness", limit=10))
+    test_108 = [1, 9, 10, 99, 100, 108]
+    for kp in test_108:
+        print(kp,'->',get_prasna_lagna_108_for_rasi_chart(kp))
+    test_249 = [1, 249]
+    for kp in test_249:
+        print(kp,'->',get_prasna_lagna_KP_249_for_rasi_chart(kp))
+    test_1800 = [1, 150, 151, 1650, 1651, 1800]
+    for kp in test_1800:
+        print(kp,'->',get_prasna_lagna_nadi_for_rasi_chart(kp))

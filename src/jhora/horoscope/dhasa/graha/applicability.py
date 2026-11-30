@@ -49,9 +49,6 @@ def applicability_check(dob,tob,place,divisional_chart_factor=1):
     if sataatbika.applicability_check(dob, tob, place): applicable_dhasas.append('satabdika')
     from jhora.horoscope.dhasa.graha import shastihayani
     if shastihayani.applicability_check(planet_positions): applicable_dhasas.append('shashtisama')
-    """ TODO: To implement applicability for Shattrimsa Sama and Shodasottari dhasas
-        Both involve understanding deva/pitri hora day/nigh time etc
-    """
     return applicable_dhasas
 
 '------ main -----------'

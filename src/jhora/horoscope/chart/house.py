@@ -1315,7 +1315,6 @@ def _associations_of_the_planet(planet_positions, planet, restrict_to_kendra_tri
       (1) Conjunction, (2) Mutual graha drishti (exclude Rahu/Ketu), (3) Parivartana.
     If restrict_to_kendra_trikona=True, only consider planets that are lords of kendra/trikona.
     Returns a sorted list of associated planets (IDs).
-    TODO: This should match get_raja_yoga_pairs of raja yoga module
     """
     excluded_planets = [const.RAHU_ID, const.KETU_ID] if exclude_rahu_ketu else []
     if planet == 'L':
@@ -1486,11 +1485,11 @@ def stronger_raasi_from_list_of_raasis(planet_positions, raasi_list):
     rank = {r: i for i, r in enumerate(full_order)}
     # Return strongest in the subset
     return min(raasi_list, key=lambda r: rank[r])
-def planets_in_the_house(raasi,planet_to_house_dict=None,chart_1d=None,planet_positions=None,exclude_lagna=False,
-                         exclude_western_planets=True):
+def planets_in_the_house(raasi,planet_to_house_dict=None,chart_1d=None,planet_positions=None,
+                         exclude_lagna=True, exclude_western_planets=True):
     """
         get the list of planets in the given raasi/zodiac/house
-        exclude lagna if include_lagna=False
+        `Note:` In V5.0.7 exclude lagna default changed to True
     """
     if planet_positions is not None: planet_to_house_dict = utils.get_planet_house_dictionary_from_planet_positions(planet_positions)
     if chart_1d is not None: planet_to_house_dict = utils.get_planet_to_house_dict_from_chart(chart_1d)

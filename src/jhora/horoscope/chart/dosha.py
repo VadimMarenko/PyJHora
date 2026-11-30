@@ -215,7 +215,7 @@ def _get_ganda_moola_results(jd_at_dob,place,dosha_msgs,key_str):
     m = "ganda_moola"
     m_key = key_str
     m_msgs = dosha_msgs[m]
-    moon_star = drik.nakshatra(jd_at_dob, place)
+    moon_star = drik.nakshatra(jd_at_dob, place)[0] ## V5.0.7 Fix
     _gm = ganda_moola(moon_star)
     #print('_gc',_gc)
     m_results[m_key] = "<html>"+m_msgs[0]+next_line
@@ -385,23 +385,17 @@ def get_dosha_details(jd_at_dob,place_as_tuple,language=None):
     dosha_results.update(m_results)
     return dosha_results
 if __name__ == "__main__":
-    lang = 'ta'
+    lang = 'en'
     utils.set_language(lang)
     res = utils.resource_strings
     from jhora.horoscope.chart import charts
-    from jhora.panchanga import drik
-    dob = (1996,12,7); tob = (10,34,0); jd_at_dob = utils.julian_day_number(dob, tob)
-    place_as_tuple = drik.Place('Chennai, India',13.0878,80.2785,5.5)
-    pp = charts.rasi_chart(jd_at_dob, place_as_tuple)
-    h_to_p = utils.get_house_planet_list_from_planet_positions(pp)
-    print(h_to_p)
-    tob_hrs = 10+34/60.0
-    sunrise_hrs = drik.sunrise(jd_at_dob, place_as_tuple)[0]
-    print(tob_hrs,sunrise_hrs,utils.udhayadhi_nazhikai(tob, sunrise_hrs))
+    from jhora.panchanga.drik import Date, Place
+    dob = Date(1955,4,21); tob = (10,34,0);place_as_tuple = Place('Chennai, India',13.0878,80.2785,5.5)
+    jd_at_dob = utils.julian_day_number(dob, tob)    
+    dosha_msgs = get_dosha_resources(lang)
+    key_str = utils.resource_strings['ganda_moola_dosha_str']
+    print(_get_ganda_moola_results(jd_at_dob,place_as_tuple,dosha_msgs,key_str))
     exit()
-    #pp = [['L',(1,0)],[0,(2,0)],[1,(3,0)],[2,(3,0)],[3,(4,0)],[4,(5,2.0)],[5,(6,0)],[6,(7,0)],[7,(5,0)],[8,(0,0)]]
-    #dosha_msgs = get_dosha_resources(lang)
-    #key_str = utils.resource_strings['guru_chandala_dosha_str']
     ks = get_dosha_details(jd_at_dob, place_as_tuple, language=lang)
     print(ks)
     exit()

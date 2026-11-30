@@ -134,7 +134,6 @@ def get_yoga_details(jd,place,divisional_chart_factor=1,language='en',**kwargs):
         'asubha_yoga':['use_affliction_check', 'include_rahu_ketu_aspecting'],
     }
     for yoga_function,details in msgs.items():
-        """ TODO: yoga functions have only one argument h_to_p. Here we call 3 args - need to synch"""
         eval_str = yoga_function+'_from_jd_place'#'_from_planet_positions'
         #print(eval_str)
         try:
@@ -169,7 +168,7 @@ def vesi_yoga(chart_1d):
     house_from_yoga_planet = const.HOUSE_2
     p_to_h = utils.get_planet_to_house_dict_from_chart(chart_1d)
     yoga_house = (p_to_h[yoga_planet] + house_from_yoga_planet) % 12
-    planet_ids = planets_in_raasi(yoga_house,p_to_h)# V4.8.0
+    planet_ids = planets_in_raasi(yoga_house,p_to_h,exclude_lagna=True) # V4.8.0 #V5.0.7
     return (len(planet_ids) >= 1) and (excluded_planet not in planet_ids)
 def vosi_yoga_from_planet_positions(planet_positions):
     """ BVR-17 (Vasi Yoga) If there is a planet other than Moon in the 12th house from Sun, then this yoga is present. """ 
@@ -202,7 +201,7 @@ def ubhayachara_yoga_from_jd_place(jd,place,divisional_chart_factor=1):
 def nipuna_yoga_from_planet_positions(planet_positions):
     """ BVR-26 Budha-Aaditya Yoga (Nipuna Yoga)- If Sun and Mercury are together (in one sign), this yoga is present."""
     """
-        TODO: Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
+        Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
                     formed by combust planets lose some of their power to do good. 
     """
     p_to_h = utils.get_planet_house_dictionary_from_planet_positions(planet_positions)
@@ -210,7 +209,7 @@ def nipuna_yoga_from_planet_positions(planet_positions):
 def nipuna_yoga_from_jd_place(jd,place,divisional_chart_factor=1):
     """ BVR-26 Budha-Aaditya Yoga (Nipuna Yoga)- If Sun and Mercury are together (in one sign), this yoga is present."""
     """
-        TODO: Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
+        Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
                     formed by combust planets lose some of their power to do good. 
     """
     planet_positions = charts.divisional_chart(jd, place, divisional_chart_factor=divisional_chart_factor)[:const._pp_count_upto_ketu][:const._pp_count_upto_ketu]
@@ -220,7 +219,7 @@ budha_aaditya_yoga_from_planet_positions = lambda planet_positions:nipuna_yoga_f
 def nipuna_yoga(chart_1d):
     """ BVR-26 Budha-Aaditya Yoga (Nipuna Yoga)- If Sun and Mercury are together (in one sign), this yoga is present."""
     """
-        TODO: Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
+        Note: If Mercury is too close to Sun, he is combust (asta or astangata). Yogas 
                     formed by combust planets lose some of their power to do good. 
     """
     p_to_h = utils.get_planet_to_house_dict_from_chart(chart_1d)
@@ -1234,7 +1233,6 @@ def subha_yoga_from_jd_place(jd,place,divisional_chart_factor=1, use_affliction_
       - use_affliction_check (bool): If True, compute "not affected by malefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only benefics" conditions in the tested houses.
       - include_rahu_ketu_aspecting (bool): If True, consider Rahu/Ketu aspects (5th, 9th, and 7th).
-    TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Subha Yoga is present, False otherwise.
     """
@@ -1253,7 +1251,6 @@ def __subha_yoga_calculation(chart_1d,_natural_benefics,_natural_malefics,use_af
       - use_affliction_check (bool): If True, compute "not affected by malefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only benefics" conditions in the tested houses.
       - include_rahu_ketu_aspecting (bool): If True, consider Rahu/Ketu aspects (5th, 9th, and 7th).
-    TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Subha Yoga is present, False otherwise.
     """
@@ -1327,7 +1324,6 @@ def subha_yoga_from_planet_positions(planet_positions, use_affliction_check=Fals
       - use_affliction_check (bool): If True, compute "not affected by malefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only benefics" conditions in the tested houses.
       - include_rahu_ketu_aspecting (bool): If True, consider Rahu/Ketu aspects (5th, 9th, and 7th).
-    TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Subha Yoga is present, False otherwise.
     """
@@ -1344,7 +1340,6 @@ def subha_yoga(chart_1d, use_affliction_check=False, include_rahu_ketu_aspecting
       - use_affliction_check (bool): If True, compute "not affected by malefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only benefics" conditions in the tested houses.
       - include_rahu_ketu_aspecting (bool): If True, consider Rahu/Ketu aspects (5th, 9th, and 7th).
-    TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Subha Yoga is present, False otherwise.
     """
@@ -1353,9 +1348,6 @@ def subha_yoga(chart_1d, use_affliction_check=False, include_rahu_ketu_aspecting
     _natural_malefics = {0, 2, 6, 7, 8}
     return __subha_yoga_calculation(chart_1d, _natural_benefics, _natural_malefics, use_affliction_check, include_rahu_ketu_aspecting)
 def _asubha_yoga_calculation(chart_1d,_natural_benefics,_natural_malefics, use_affliction_check=False):
-    """
-        TODO: Need to check use_affliction_check algorithm=True
-    """
     # Build p->h mapping
     p_to_h = utils.get_planet_to_house_dict_from_chart(chart_1d)
     L = p_to_h[const._ascendant_symbol]
@@ -1421,7 +1413,6 @@ def asubha_yoga(chart_1d, use_affliction_check=False):
     Parameters:
       - use_affliction_check (bool): If True, compute "not affected by benefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only malefics" conditions in the tested houses.
-        TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Asubha Yoga is present, False otherwise.
     """
@@ -1431,9 +1422,6 @@ def asubha_yoga(chart_1d, use_affliction_check=False):
     return _asubha_yoga_calculation(chart_1d, _natural_benefics, _natural_malefics,use_affliction_check=use_affliction_check)
 def asubha_yoga_from_planet_positions(planet_positions,use_affliction_check=False):
     """ Asubha Yoga: If lagna has malefics or has “paapa kartari” – malefics in 12th and 2nd """
-    """
-        TODO: Need to check use_affliction_check algorithm=True
-    """
     chart_1d = utils.get_house_planet_list_from_planet_positions(planet_positions)
     return asubha_yoga(chart_1d, use_affliction_check=use_affliction_check)
 def asubha_yoga_from_jd_place(jd,place,divisional_chart_factor=1, use_affliction_check=False, include_rahu_ketu_aspecting=True):
@@ -1447,7 +1435,6 @@ def asubha_yoga_from_jd_place(jd,place,divisional_chart_factor=1, use_affliction
       - use_affliction_check (bool): If True, compute "not affected by malefics" using occupancy, aspects, and hemming.
         If False, rely solely on "only benefics" conditions in the tested houses.
       - include_rahu_ketu_aspecting (bool): If True, consider Rahu/Ketu aspects (5th, 9th, and 7th).
-    TODO: Need to check use_affliction_check algorithm=True
     Returns:
       - bool: True if Subha Yoga is present, False otherwise.
     """
@@ -11953,9 +11940,6 @@ def _kshayaroga_yoga_calculation(chart_1d=None, planet_positions=None, maandi_ho
                     (maandi_house is not None and maandi_house in kendras_from_lagna) and 
              house_of_lagna_lord == house_8th )
     if variation_1: return True
-    """ TODO: Implement the below after reviewing/fixing planet aspect functions """
-    # Me/Ma in 6th aspected by Ve/Mo
-    # Ma/Sa in 6th aspected by Su/Ra
     return False
 def bhandhana_yoga(chart_1d):
     """

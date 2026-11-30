@@ -318,7 +318,6 @@ def neecha_bhanga_raja_yoga(p_to_h,planet1, planet2):
         @param planet2: Planet index for second raja yoga planet [0 to 6] Rahu/Kethu/Lagnam not supported
         @return: True/False = True = neecha bhanga raja yoga is present
     """
-    "TODO: Rule 4 and 5. Get jd,place as inputs "
     house_to_planet_list = utils.get_house_to_planet_dict_from_planet_to_house_dict(p_to_h)
     #p_to_h = utils.get_planet_to_house_dict_from_chart(house_to_planet_list)
     rp1_rasi = p_to_h[planet1]

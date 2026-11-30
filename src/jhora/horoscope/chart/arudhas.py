@@ -248,6 +248,10 @@ if __name__ == "__main__":
     drik.set_ayanamsa_mode("TRUE_PUSHYA")
     dob = (1996,12,7); tob = (10,34,0); place = drik.Place('Chennai',13.0878,80.2785,5.5) 
     jd = utils.julian_day_number(dob, tob); dcf = 1; arudha_base = 0;
+    pp = charts.rasi_chart(jd, place)
+    print(bhava_arudha_longitudes(jd,place))
+    print(bhava_arudhas_from_planet_positions(pp))
+    exit()
     arudha_base_list = ['A','Su','Mo','Ma','Me','Ju','Ve','Sa','Ra','Ke']
     from jhora.horoscope.chart import charts
     planet_positions = charts.divisional_chart(jd, place, divisional_chart_factor=dcf)

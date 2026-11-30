@@ -82,6 +82,7 @@ that one dhasa's real module - it can be fixed individually (either inside
 the shared engine if the fix generalizes, or via a small dhasa-specific
 override function if it's truly one-off) without touching anything else.
 """
+
 import inspect
 import importlib
 from jhora import const, utils
@@ -131,28 +132,55 @@ def _resolve_jd_kwarg(target_func, jd_value, kwargs):
     return call_kwargs
 
 
-def _convert_md_rows(md_rows, place, dhasa_name=None):
-    """ md_rows: [[lords_tuple, (y,m,d,fh), duration_years], ...] """
+def _convert_md_rows(md_rows, place, dhasa_name=None, forced_lord_type=None):
     result = []
     for lords, (y, m, d, fh), duration in md_rows:
         start_jd = utils.julian_day_number(Date(y, m, d), (fh, 0, 0))
-        end_jd = drik._get_dhasa_end_jd(start_jd, place, total_dasa_years=duration)
+        end_jd = drik._get_dhasa_end_jd(
+            start_jd, place, total_dasa_years=duration
+        )
         end = utils.jd_to_gregorian(end_jd)
-        label = (utils.PLANET_NAMES[lords[-1]] if dhasa_name is None
-                 else utils.get_dhasa_lord_resource_name(dhasa_name, lords[-1]))
+
+        if forced_lord_type:
+            label = utils.get_dhasa_lord_resource_name(
+                dhasa_name,
+                lords[-1],
+                forced_lord_type=forced_lord_type
+            )
+        elif dhasa_name is None:
+            label = utils.PLANET_NAMES[lords[-1]]
+        else:
+            label = utils.get_dhasa_lord_resource_name(
+                dhasa_name,
+                lords[-1]
+            )
         result.append((lords, label, (y, m, d, fh), end))
     return result
 
-
-def _convert_child_rows(_children, dhasa_name=None):
-    """ _children: [[lords_tuple, start_tuple, end_tuple], ...] """
+def _convert_child_rows(
+        _children,
+        dhasa_name=None,
+        forced_lord_type=None):
     result = []
+
     for lords, start, end in _children:
-        label = (utils.PLANET_NAMES[lords[-1]] if dhasa_name is None
-                 else utils.get_dhasa_lord_resource_name(dhasa_name, lords[-1]))
+
+        if forced_lord_type:
+            label = utils.get_dhasa_lord_resource_name(
+                dhasa_name,
+                lords[-1],
+                forced_lord_type=forced_lord_type
+            )
+        elif dhasa_name is None:
+            label = utils.PLANET_NAMES[lords[-1]]
+        else:
+            label = utils.get_dhasa_lord_resource_name(
+                dhasa_name,
+                lords[-1]
+            )
+
         result.append((lords, label, start, end))
     return result
-
 
 # =============================================================================
 # GENERIC ENGINE - module resolution (mirrors dhasa_bhukthi_options_dialog's
@@ -256,6 +284,7 @@ def _generic_dhasa_immediate_children(dhasa_name, parent_lords, parent_start, pa
 def _vimsottari_root_nodes(dob, tob, place, divisional_chart_factor=1,
                             dhasa_method=None, chart_method=1,
                             use_rasi_bhukthi_variation = False,
+                            forced_lord_type=None,
                             **kwargs):
     from jhora.horoscope.dhasa.graha.vimsottari import get_dhasa_antardhasa
     call_kwargs = {'divisional_chart_factor': divisional_chart_factor,
@@ -268,11 +297,13 @@ def _vimsottari_root_nodes(dob, tob, place, divisional_chart_factor=1,
         dhasa_level_index=const.MAHA_DHASA_DEPTH.MAHA_DHASA_ONLY,
         use_rasi_bhukthi_variation=use_rasi_bhukthi_variation,
         **filtered)
-    return _convert_md_rows(md_rows, place)
+    return _convert_md_rows(md_rows, place,forced_lord_type=forced_lord_type)
 
 def _vimsottari_immediate_children(parent_lords, parent_start, parent_duration=None,
                                     parent_end=None, jd=None, jd_at_dob=None,
-                                     use_rasi_bhukthi_variation=False, **kwargs):
+                                     use_rasi_bhukthi_variation=False,
+                                     forced_lord_type=None,
+                                     **kwargs):
     from jhora.horoscope.dhasa.graha.vimsottari import get_immediate_children
     jd_value = jd_at_dob if jd_at_dob is not None else jd
     call_kwargs = _resolve_jd_kwarg(get_immediate_children, jd_value, kwargs)
@@ -281,7 +312,7 @@ def _vimsottari_immediate_children(parent_lords, parent_start, parent_duration=N
         parent_lords=parent_lords, parent_start=parent_start,
         parent_duration=parent_duration, parent_end=parent_end,
         use_rasi_bhukthi_variation=use_rasi_bhukthi_variation, **filtered)
-    return _convert_child_rows(_children)
+    return _convert_child_rows(_children,forced_lord_type=forced_lord_type)
 def _rasi_bhukthi_vimsottari_root_nodes(dob, tob, place, divisional_chart_factor=1,
                                          dhasa_method=None, chart_method=1, **kwargs):
     kwargs.pop('use_rasi_bhukthi_variation', None)
@@ -289,7 +320,9 @@ def _rasi_bhukthi_vimsottari_root_nodes(dob, tob, place, divisional_chart_factor
                                    divisional_chart_factor=divisional_chart_factor,
                                    dhasa_method=dhasa_method,
                                    chart_method=chart_method,
-                                   use_rasi_bhukthi_variation=True, **kwargs)
+                                   use_rasi_bhukthi_variation=True,
+                                   forced_lord_type='planet',
+                                   **kwargs)
 
 
 def _rasi_bhukthi_vimsottari_immediate_children(parent_lords, parent_start, parent_duration=None,
@@ -299,7 +332,9 @@ def _rasi_bhukthi_vimsottari_immediate_children(parent_lords, parent_start, pare
                                            parent_duration=parent_duration,
                                            parent_end=parent_end,
                                            jd=jd, jd_at_dob=jd_at_dob,
-                                           use_rasi_bhukthi_variation=True, **kwargs)
+                                           use_rasi_bhukthi_variation=True,
+                                           forced_lord_type='raasi',
+                                           **kwargs)
 # =============================================================================
 # YOGINI  (hand-written, verified working end-to-end)
 # =============================================================================
@@ -543,23 +578,33 @@ def _satabdika_immediate_children(parent_lords, parent_start, **kwargs):
     return _generic_dhasa_immediate_children('satabdika', parent_lords, parent_start, **kwargs)
 
 def _chaturaaseeti_sama_root_nodes(dob, tob, place, **kwargs):
-    return _generic_dhasa_root_nodes('chaturaaseeti_sama', dob, tob, place, **kwargs)
-def _karana_chaturaaseethi_sama_root_nodes(dob, tob, place, **kwargs):
-    rows = _generic_dhasa_root_nodes('karana_chathuraaseethi_sama', dob, tob, place, **kwargs)
-    # The generic engine's label lookup used the MODULE spelling ('chathuraaseethi', matching the
-    # real file); every other usage site in the app (control bar, option dicts, resource keys) uses
-    # the canonical 'karana_chaturaaseethi_sama' (no h) instead - re-label each row with that
-    # spelling so utils.get_dhasa_lord_resource_name() can find a match, instead of falling back to "?".
-    return [(lords, utils.get_dhasa_lord_resource_name('karana_chaturaaseethi_sama', lords[-1]), start, end)
-            for lords, _wrong_label, start, end in rows]
-def _karana_chaturaaseethi_sama_immediate_children(parent_lords, parent_start, **kwargs):
-    rows = _generic_dhasa_immediate_children('karana_chathuraaseethi_sama', parent_lords, parent_start, **kwargs)
-    return [(lords, utils.get_dhasa_lord_resource_name('karana_chaturaaseethi_sama', lords[-1]), start, end)
-            for lords, _wrong_label, start, end in rows]
+    return _generic_dhasa_root_nodes(
+        'chaturaaseeti_sama',
+        dob,
+        tob,
+        place,
+        **kwargs,
+    )
+def _karana_chaturaaseethi_sama_root_nodes(
+        dob, tob, place, **kwargs):
+    return _generic_dhasa_root_nodes(
+        'karana_chaturaaseethi_sama',
+        dob,
+        tob,
+        place,
+        **kwargs,
+    )
 
-def _karana_chaturaaseethi_sama_immediate_children(parent_lords, parent_start, **kwargs):
-    return _generic_dhasa_immediate_children('karana_chathuraaseethi_sama', parent_lords, parent_start, **kwargs)
 
+def _karana_chaturaaseethi_sama_immediate_children(
+        parent_lords, parent_start, **kwargs):
+    rows = _generic_dhasa_immediate_children(
+        'karana_chaturaaseethi_sama',
+        parent_lords,
+        parent_start,
+        **kwargs,
+    )
+    return rows
 def _shashtisama_root_nodes(dob, tob, place, **kwargs):
     return _generic_dhasa_root_nodes('shashtisama', dob, tob, place, **kwargs)
 def _shashtisama_immediate_children(parent_lords, parent_start, **kwargs):
@@ -647,11 +692,14 @@ def _karaka_kendraadhi_root_nodes(dob, tob, place, **kwargs):
 def _karaka_kendraadhi_immediate_children(parent_lords, parent_start, **kwargs):
     return _generic_dhasa_immediate_children('karaka_kendraadhi', parent_lords, parent_start, **kwargs)
 
-def _chara_root_nodes(dob, tob, place, **kwargs):
-    return _generic_dhasa_root_nodes('chara', dob, tob, place, **kwargs)
-def _chara_immediate_children(parent_lords, parent_start, **kwargs):
-    return _generic_dhasa_immediate_children('chara', parent_lords, parent_start, **kwargs)
-
+def _chaturaaseeti_sama_immediate_children(
+        parent_lords, parent_start, **kwargs):
+    return _generic_dhasa_immediate_children(
+        'chaturaaseeti_sama',
+        parent_lords,
+        parent_start,
+        **kwargs,
+    )
 def _lagnamsaka_root_nodes(dob, tob, place, **kwargs):
     return _generic_dhasa_root_nodes('lagnamsaka', dob, tob, place, **kwargs)
 def _lagnamsaka_immediate_children(parent_lords, parent_start, **kwargs):

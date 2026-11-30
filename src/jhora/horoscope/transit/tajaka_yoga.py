@@ -33,7 +33,6 @@ def ishkavala_yoga(planet_to_house_dict):
         @param asc_house: Raasi index of the ascendant/Lagnam
         @return: True/False - whether ishkaval yoga is present or not  
     """
-    """ TODO Not Working """
     asc_house = planet_to_house_dict[const._ascendant_symbol]
     slq = list(set([(asc_house+h-1)%12 for h in [1,2,4,5,7,8,10,11]]))
     sph = list(set([house.get_relative_house_of_planet(asc_house,h)-1 for h in list(planet_to_house_dict.values())[:-1]]))
@@ -298,12 +297,6 @@ def get_kamboola_yoga_planet_pairs(planet_positions):
     iy_ky_pairs = [(x,y) for kyp in ky_planets for x,y in iy_pairs if kyp==x or kyp==y]
     ky_check =any([kyp == x or kyp ==y for kyp in ky_planets for x,y in iy_pairs])
     return (ky_check,ky_pairs,iy_ky_pairs)
-def get_gairi_kamboola_yoga_planet_pairs(planet_positions):
-    """ TODO: to be implemented """
-    return None
-def get_khallasara_yoga_planet_pairs(planet_positions):
-    """ TODO: to be implemented """
-    return None
 def get_radda_yoga_planet_pairs(planet_positions):
     """
         Get radda yoga planet pairs

@@ -728,43 +728,280 @@ def _h_planet_info(ctx, horo, jd, place, pp, pp_dict):
 
 
 def _h_aspect(ctx, horo, jd, place, pp, pp_dict):
-    """Planet aspect / relationship table (planets and houses vs planets), colored by relationship.
-    Ported from horo_chart_tabs.py _get_menu_dicts()."""
-    rows = 21  # 9 planets + 12 houses
-    values = [[str(e) for e in row] for row in strength.planet_aspect_relationship_table_pvr(pp, include_houses=True)]
-    names = [''] + utils.PLANET_SHORT_NAMES[:9] + ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th',
-                                                    '10th', '11th', '12th']
-    grid = [names] + [[names[i + 1]] + values[i] for i in range(len(values))]
-    crp = const.compound_planet_relations[:]
-    hsp = const.house_strengths_of_planets[:]
-    header_colors = ['black'] * (rows + 1)
-    planet_colors = ['black', 'red', 'orange', 'blue', 'lightgreen', 'darkgreen', 'black']
-    rasi_colors = ['red', 'orange', 'cyan', 'blue', 'lightgreen', 'darkgreen']
-    cell_colors = [[planet_colors[crp[p1][p2]] if p1 < 9 else rasi_colors[hsp[p2][p1 - 9]] for p1 in range(rows)]
-                   for p2 in range(9)]
-    colors = [header_colors] + [[header_colors[i + 1]] + cell_colors[i] for i in range(len(cell_colors))]
-    grid_t = list(zip(*grid))
-    colors_t = list(zip(*colors))
-    td = 'border:1px solid #d1d5db;padding:3px 7px;text-align:center;font-weight:bold;'
-    out = ["<table style='border-collapse:collapse;font-size:12px;'>"]
-    for r in range(len(grid_t)):
-        out.append('<tr>' + ''.join(
-            f"<td style='{td}color:{colors_t[r][c]};'>{_esc(grid_t[r][c])}</td>" for c in range(len(grid_t[r]))) + '</tr>')
-    out.append('</table>')
-    legend = [
-        [res_str('adhisathru_str', 'Adhisathru') + ' / ' + res_str('neecha_str', 'Neecha'), res_str('sathru_str', 'Sathru'),
-         res_str('sama_str', 'Sama')],
-        [res_str('sama_str', 'Sama'), res_str('mithra_str', 'Mithra') + ' / ' + res_str('uchcha_str', 'Uchcha'),
-         res_str('adhimitra_str', 'Adhimitra') + ' / ' + res_str('swagraha_str', 'Swagraha')],
-    ]
-    legend_html = ''.join(
-        "<div style='display:flex;flex-wrap:wrap;gap:4px 14px;'>" + ''.join(
-            f"<span style='font-weight:bold;color:{rasi_colors[r * 3 + c]};'>"
-            f"{_esc(rasi_colors[r * 3 + c])}: {_esc(legend[r][c])}</span>"
-            for c in range(3)) + '</div>'
-        for r in range(2))
-    return ''.join(out) + f'<div style="margin-top:6px;">{legend_html}</div>'
+    """Planet aspect / relationship table.
 
+    Numeric aspect values:
+        strength.planet_aspect_relationship_table_pvr()
+
+    Cell styling:
+        planet -> planet : const.compound_planet_relations
+        planet -> house  : const.house_strengths_of_planets,
+                           using the actual sign occupying that house.
+
+    Same relationship styling as the PyQt6 Aspect popup.
+    """
+
+    rows = 21  # 9 planets + 12 houses
+
+    # ------------------------------------------------------------------
+    # Aspect values
+    # ------------------------------------------------------------------
+
+    values = [
+        [str(e) for e in row]
+        for row in strength.planet_aspect_relationship_table_pvr(
+            pp,
+            include_houses=True
+        )
+    ]
+
+    names = (
+        ['']
+        + utils.PLANET_SHORT_NAMES[:9]
+        + [
+            '1st', '2nd', '3rd', '4th',
+            '5th', '6th', '7th', '8th',
+            '9th', '10th', '11th', '12th'
+        ]
+    )
+
+    grid = [names] + [
+        [names[i + 1]] + values[i]
+        for i in range(len(values))
+    ]
+
+    # ------------------------------------------------------------------
+    # Relationship / dignity styling
+    # ------------------------------------------------------------------
+
+    crp = const.compound_planet_relations
+    hsp = const.house_strengths_of_planets
+
+    # Actual D1/varga Ascendant sign.
+    asc_sign = pp[0][1][0]
+
+    header_styles = [
+        ('black', True, False)
+        for _ in range(rows + 1)
+    ]
+
+    cell_styles = []
+
+    for p in range(9):
+
+        row_styles = []
+
+        for target in range(rows):
+
+            if target < 9:
+                # Planet -> planet relationship
+                relation = crp[p][target]
+
+                style = const.planet_relation_styles.get(
+                    relation,
+                    ('black', False, False)
+                )
+
+            else:
+                # Planet -> house.
+                # Convert house number into the actual Raasi occupying it.
+                house_no = target - 9
+                sign = (asc_sign + house_no) % 12
+
+                relation = hsp[p][sign]
+
+                style = const.house_relation_styles.get(
+                    relation,
+                    ('black', False, False)
+                )
+
+            row_styles.append(style)
+
+        cell_styles.append(row_styles)
+
+    # First row = column headings.
+    # First item of every planet row = planet name.
+    styles = [header_styles] + [
+        [('black', True, False)] + cell_styles[i]
+        for i in range(len(cell_styles))
+    ]
+
+    # Existing display orientation is transposed.
+    grid_t = list(zip(*grid))
+    styles_t = list(zip(*styles))
+
+    # ------------------------------------------------------------------
+    # HTML table
+    # ------------------------------------------------------------------
+
+    base_td = (
+        'border:1px solid #d1d5db;'
+        'padding:3px 7px;'
+        'text-align:center;'
+        'white-space:nowrap;'
+    )
+
+    out = [
+        "<table style='border-collapse:collapse;font-size:12px;'>"
+    ]
+
+    for r in range(len(grid_t)):
+
+        cells = []
+
+        for c in range(len(grid_t[r])):
+
+            color, bold, italic = styles_t[r][c]
+
+            css = base_td
+            css += f'color:{color};'
+
+            if bold:
+                css += 'font-weight:bold;'
+
+            if italic:
+                css += 'font-style:italic;'
+
+            cells.append(
+                f"<td style='{css}'>"
+                f"{_esc(grid_t[r][c])}"
+                f"</td>"
+            )
+
+        out.append(
+            '<tr>' + ''.join(cells) + '</tr>'
+        )
+
+    out.append('</table>')
+
+    # ------------------------------------------------------------------
+    # Planet relationship legend
+    # ------------------------------------------------------------------
+
+    planet_legend = [
+        (
+            res_str('adhisathru_str', 'Adhisathru'),
+            const.planet_relation_styles[
+                const._ADHISATHRU_GREATENEMY
+            ]
+        ),
+        (
+            res_str('sathru_str', 'Sathru'),
+            const.planet_relation_styles[
+                const._SATHRU_ENEMY
+            ]
+        ),
+        (
+            res_str('sama_str', 'Sama'),
+            const.planet_relation_styles[
+                const._SAMAM_NEUTRAL
+            ]
+        ),
+        (
+            res_str('mithra_str', 'Mithra'),
+            const.planet_relation_styles[
+                const._MITHRA_FRIEND
+            ]
+        ),
+        (
+            res_str('adhimitra_str', 'Adhimitra'),
+            const.planet_relation_styles[
+                const._ADHIMITRA_GREATFRIEND
+            ]
+        ),
+    ]
+
+    # ------------------------------------------------------------------
+    # House/sign relationship legend
+    # ------------------------------------------------------------------
+
+    house_legend = [
+        (
+            res_str('neecha_str', 'Neecha'),
+            const.house_relation_styles[
+                const._DEBILITATED_NEECHAM
+            ]
+        ),
+        (
+            res_str('sathru_str', 'Sathru'),
+            const.house_relation_styles[
+                const._ENEMY
+            ]
+        ),
+        (
+            res_str('sama_str', 'Sama'),
+            const.house_relation_styles[
+                const._NEUTRAL_SAMAM
+            ]
+        ),
+        (
+            res_str('mithra_str', 'Mithra'),
+            const.house_relation_styles[
+                const._FRIEND
+            ]
+        ),
+        (
+            res_str('uchcha_str', 'Uchcha'),
+            const.house_relation_styles[
+                const._EXALTED_UCCHAM
+            ]
+        ),
+        (
+            res_str('swagraha_str', 'Swagraha'),
+            const.house_relation_styles[
+                const._OWNER_RULER
+            ]
+        ),
+    ]
+
+    def legend_html(title, entries):
+
+        parts = [
+            '<div style="margin-top:7px;">',
+            f'<b>{_esc(title)}</b>',
+            '<div style="display:flex;flex-wrap:wrap;'
+            'gap:4px 18px;margin-top:3px;">'
+        ]
+
+        for text, cell_style in entries:
+
+            color, bold, italic = cell_style
+
+            css = f'color:{color};'
+
+            if bold:
+                css += 'font-weight:bold;'
+
+            if italic:
+                css += 'font-style:italic;'
+
+            parts.append(
+                f"<span style='{css}'>"
+                f"{_esc(text)}"
+                f"</span>"
+            )
+
+        parts.append('</div></div>')
+
+        return ''.join(parts)
+
+    planet_title = (
+        res_str('planet_str', 'Planet')
+        + ' '
+        + res_str('relations_str', 'Relationships')
+    )
+
+    house_title = (
+        res_str('house_str', 'House')
+        + ' / '
+        + res_str('raasi_str', 'Raasi')
+    )
+
+    return (
+        ''.join(out)
+        + legend_html(planet_title, planet_legend)
+        + legend_html(house_title, house_legend)
+    )
 
 def _h_rasi_entry(ctx, horo, jd, place, pp, pp_dict):
     """Next / previous raasi entry date of the ascendant in the displayed chart (the same entries the desktop

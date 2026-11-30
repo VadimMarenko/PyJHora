@@ -129,15 +129,6 @@ def _chakrapata_harana(planet_positions,method=2):
          Only Surya, Mangal and Shani are considered Krura here. Kshina Chandra and Budha (ill conjoined)
          Budha are considered Shubha here.
     """
-    """
-        TODO: Following rules are to be used to determine malefic/benefic planets
-        (1) Jupiter and Venus are natural benefics (saumya grahas or subha grahas).
-        Mercury becomes a natural benefic when he is alone or with more natural
-        benefics. Waxing Moon of Sukla paksha is a natural benefic.
-        (2) Sun, Mars, Rahu and Ketu are natural malefics (kroora grahas or paapa grahas).
-        Mercury becomes a natural malefic when he is joined by more natural malefics.
-        Waning Moon of Krishna paksha is a natural malefic.        
-    """
     asc_house = planet_positions[0][1][0]
     subha_asubha_factors = const.subha_asubha_factors_dict
     _harana_factors = {p:1.0 for p in [const._ascendant_symbol]+const.SUN_TO_SATURN}
@@ -224,7 +215,6 @@ def _krurodaya_harana(planet_positions,method=2):
     •    If a Shubha Graha also rises with the Krura Graha in the Lagna, then the Harana is ignore, provided the Shubha Graha is closer to the Lagna degree.
          
     """
-    """ TODO: To implement above bullet points """
     if method==1: return _krurodaya_harana_santhanam(planet_positions)
     p_to_h = utils.get_planet_house_dictionary_from_planet_positions(planet_positions)
     h_to_p = utils.get_house_planet_list_from_planet_positions(planet_positions)
@@ -271,7 +261,7 @@ def _bharana(planet_positions):
     if _DEBUG: print('bharana factors',_bharana_factors)
     return _bharana_factors
 def _apply_harana(planet_positions,base_aayu,is_amsayu=False,method=2):
-        """ TODO: For AMSAYU there are following special rules
+        """ For AMSAYU there are following special rules
             The base aayu arrived at the previous step needs to increased (Bharana) based on occupation in exaltation, 
             retrogression, Svakshetra, Vargottamamsa, Sva-navamsa, Sva-Drekkana.
             Apply Bharana on base aayu and then haranas

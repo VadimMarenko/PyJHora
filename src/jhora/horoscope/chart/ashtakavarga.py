@@ -176,7 +176,7 @@ def get_ashtaka_varga(house_to_planet_list,
 
 def _trikona_sodhana(binna_ashtaka_varga):
     bav = binna_ashtaka_varga[:]
-    for p in const.SUN_TO_SATURN:
+    for p in const.SUN_TO_SATURN+[7]: ##NOTE: 7 here represents Lagna not Rahu
         for r in range(4):
             if bav[p][r+const.HOUSE_1]==0 or bav[p][r+const.HOUSE_5]==0 or bav[p][r+const.HOUSE_9]==0:
                 #print('Rule 1:If atleast one rasi has zero, no reduction is necessary.',p,r,bav[p][r],bav[p][r+4],bav[p][r+8])
@@ -287,13 +287,14 @@ def _sodhya_pindas(binna_ashtaka_varga_after_ekadhipatya, chart_1d, rasimana_opt
     grahamana_multipliers = const.ashtakavarga_grahamana_multipliers
 
     bav = [row[:] for row in binna_ashtaka_varga_after_ekadhipatya]
-    raasi_pindas = [0 for _ in const.SUN_TO_SATURN]
-    graha_pindas = [0 for _ in const.SUN_TO_SATURN]
-    sodhya_pindas = [0 for _ in const.SUN_TO_SATURN]
+    sp_planets = const.SUN_TO_SATURN + [7] ##NOTE: 7 here is Lagna not Rahu
+    raasi_pindas = [0 for _ in sp_planets]
+    graha_pindas = [0 for _ in sp_planets]
+    sodhya_pindas = [0 for _ in sp_planets]
 
     p_to_h = utils.get_planet_to_house_dict_from_chart(chart_1d)
 
-    for p in const.SUN_TO_SATURN:
+    for p in sp_planets:
         raasi_pindas[p] = int(sum(np.multiply(bav[p], rasimana_multipliers)))
         graha_pindas[p] = sum(
             grahamana_multipliers[rp] * bav[p][p_to_h[rp]]
@@ -342,6 +343,20 @@ def sodhaya_pindas(binna_ashtaka_varga,house_to_planet_chart, rasimana_option=No
                                                              rasimana_option=rasimana_option)
     return raasi_pindas,graha_pindas,sodhya_pindas
 if __name__ == "__main__":
+    from jhora.panchanga.drik import Date, Place
+    dob = Date(1996,12,7); tob=(10,34,0);place = Place('Chennai,India',13.0878,80.2785,5.5)
+    jd = utils.julian_day_number(dob,tob)
+    from jhora.horoscope.chart.charts import rasi_chart
+    pp = rasi_chart(jd,place)
+    chart_1d = utils.get_house_planet_list_from_planet_positions(pp)
+    bav,_,_ = get_ashtaka_varga(chart_1d)#_en)
+    tri = _trikona_sodhana(bav)
+    eka = _ekadhipatya_sodhana(tri,chart_1d)#_en)
+    raasi_pindas,graha_pindas,shodya_pindas = _sodhya_pindas(eka,chart_1d)#_en)
+    print('raasi_pindas',raasi_pindas)
+    print('graha_pindas',graha_pindas)
+    print('shodya_pindas',shodya_pindas)
+    exit()
     from jhora.tests.pvr_tests import test_example
     # Chart 7 from the book
     chapter = 'Chaper 12.3 ashtaka_varga_tests'

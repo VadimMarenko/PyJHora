@@ -1,4 +1,4 @@
-JHora 5.0.6
+JHora 5.0.8
 =================
 Python package containing almost all the features described in the book
 `Vedic Astrology - An Integrated Approach - by PVR Narasimha Rao`
@@ -102,6 +102,23 @@ Enter Time of birth, choose chart style, ayanamsa mode, language of displayNow i
 Click Show Chart to display the birth (Raasi and Navamsam) charts (every time any imput is changed)
 
 Click Show PDF to save the screen as a PDF file
+
+Changes since 5.0.6
+===================
+* Lagna added to ashtakavarga calculations
+* Fix in `dosha._get_ganda_moola_results`
+* `house.planets_in_the_house` default argument for `exclude_lagna` is changed to True.
+* `TODO` doc-strings removed from code if they were already implemented.
+* Fixed `strength.planet_aspect_relationship_table_pvr` - now the results match with JHora V8.0.
+* `match.samsya.py` - New features: Paapa and Dosha Samsyam added. Also added to PyQt app and web services. Note: NLS Strings for this feature is still kept in English.
+* In addition to `https://vedicastrology.onrender.com/`, also added a new web service called `AI Astrolger / Sarva Jyotish Sahaayaka` (see `https://askvedicastrolger.onrender.com/`)
+* Fix in `chakra.py`: Getting correct birth star index with Abhijith embedded after Dhanshsta.
+* Fix: Now Chathuraaseethi sama and Karana Chathuraaseethi sama dasha display lords corrected
+* Fix: Rasi Bhukthi Vimsottari now correctly displays Maha lords as planet and bhukthi lords as zodiac.
+* Fix: Raasi/Graha Pinda in UI were swapped - not fixed.
+* Fix: Argala Tab - house numbers were one-off and now fixed.
+* Fix: Prasna Lagna was also one off in certain boundary values. Now Fixed.
+* `!!! NOT FIXED YET: Some yoga messages displayed in UI are not consistent with implementation, though calculations are correct. For example Sakata Yoga. Since fix involves fixing all 22 language NLS files, it is still OPEN.`
 
 Changes since 5.0.0
 ===================

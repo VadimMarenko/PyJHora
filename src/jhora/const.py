@@ -124,7 +124,6 @@ _DEFAULT_YOGA_JSON_FILE_PREFIX = "yoga_msgs_"
 _DEFAULT_RAJA_YOGA_JSON_FILE_PREFIX = "raja_yoga_msgs_" 
 _DEFAULT_DOSHA_JSON_FILE_PREFIX = "dosha_msgs_" 
 _DEFAULT_PREDICTION_JSON_FILE_PREFIX = "prediction_msgs_" 
-""" To use Ur/Ne/Pl TODO: You have to exclude them all vedic astrology functions e.g. dhasa. strength"""
 _INCLUDE_URANUS_TO_PLUTO = False#True # Only for Western Charts
 _degree_symbol = "°" 
 _minute_symbol = u'\u2019'
@@ -401,9 +400,6 @@ ashtaka_varga_dict={ #7 is used for Lagna here
 #Jupiter/Venus. Mercury benefic if alone or with other benefics. Moon benefic in sukla paksha (tithi <=15)
 natural_benefics = [4,5] 
 natural_malefics = [0,2,6,7,8]
-""" TODO: Check some of the following female planets should go to neutral planets 
-    It will impact Harsha Bala calculations as well.
-"""
 feminine_planets = [1,3,5,6]
 masculine_planets = [0,2,4]
 harsha_bala_houses = [8,2,5,0,10,11,11]
@@ -2572,6 +2568,99 @@ class VS_LAMBANA_METHOD(IntEnum):
 vs_lambana_method_default = VS_LAMBANA_METHOD.TRUE_DISTANCES
 vs_solar_reduce_moon_semidiameter = True   # Ch.V Sec.3 vs.8-9: use the reduced Moon for the visible contacts of a solar eclipse; False = geometric Moon
 vs_nati_include_moon_latitude = True        # Ch.V Sec.2 vs.2: the Moon's drkksepa includes the Moon's latitude at the central ecliptic point (criticised by Bhaskara II); False = drkksepa of the central ecliptic point only
+
+####### V5.0.7 changes 
+# Aspect-table display styles shared by PyQt6 and NiceGUI.
+# tuple = (color, bold, italic)
+
+planet_relation_styles = {
+    -1: ('black', False, False),  # self / diagonal
+    _ADHISATHRU_GREATENEMY: ('red',   True,  True),
+    _SATHRU_ENEMY:            ('red',   False, False),
+    _SAMAM_NEUTRAL:           ('black', False, False),
+    _MITHRA_FRIEND:           ('green', False, False),
+    _ADHIMITRA_GREATFRIEND:   ('green', True,  True),
+}
+
+house_relation_styles = {
+    _DEBILITATED_NEECHAM: ('red',   True,  False),
+    _ENEMY:               ('red',   False, False),
+    _NEUTRAL_SAMAM:       ('black', False, False),
+    _FRIEND:              ('green', False, False),
+    _EXALTED_UCCHAM:      ('green', True,  False),
+    _OWNER_RULER:         ('blue',  True,  False),
+}
+
+legend_styles = [
+    ('red',   True,  True),   # Adhisatru / Neecha
+    ('red',   False, False),  # Satru
+    ('black', False, False),  # Sama
+    ('black', False, False),  # Sama
+    ('green', False, False),  # Mitra / Uchcha
+    ('green', True,  True),   # Adhimitra / Swagraha
+]
+AVASTHA_MULTIPLIER_MAP = {
+    _EXALTED_UCCHAM: 0.0,
+    _OWNER_RULER: 0.50,
+    _FRIEND: 0.75,
+    _NEUTRAL_SAMAM: 1.0,
+    _ENEMY: 1.0,
+    _DEBILITATED_NEECHAM: 1.25,
+}
+
+DIGNITY_SCORE_MAP = {
+    _EXALTED_UCCHAM: 1.5,
+    _OWNER_RULER: 1.25,
+    _FRIEND: 0.75,
+    _NEUTRAL_SAMAM: 0.0,
+    _ENEMY: -0.75,
+    _DEBILITATED_NEECHAM: -1.5,
+}
+
+MOOLATRIKONA_SIGN = {0: 4, 1: 1, 2: 0, 3: 5, 4: 8, 5: 6, 6: 10}
+
+PAPA_HOUSES = {1, 2, 4, 7, 8, 12}
+PAPA_HOUSE_WEIGHTS = {1: 3, 2: 3, 4: 3, 7: 5, 8: 6, 12: 1}
+PAPA_PLANET_WEIGHTS = {7: 1, 0: 2, 6: 3, 2: 4}
+PAPA_REF_WEIGHTS = {'L': 1.0, 1: 0.5, 5: 0.25}
+
+MARRIAGE_FOCUS_HOUSES = (1, 2, 4, 5, 7, 8, 9, 12)
+
+BHAVA_KARAKA = {
+    1: 0,
+    2: 4,
+    3: 2,
+    4: 1,
+    5: 4,
+    6: 2,
+    7: 5,
+    8: 6,
+    9: 4,
+    10: 3,
+    11: 4,
+    12: 6,
+}
+
+SIGN_LORD = {
+    0: 2,
+    1: 5,
+    2: 3,
+    3: 1,
+    4: 0,
+    5: 3,
+    6: 5,
+    7: 2,
+    8: 4,
+    9: 6,
+    10: 6,
+    11: 4,
+}
+
+SPECIAL_ASPECTS = {
+    2: {3, 6, 7},
+    4: {4, 6, 8},
+    6: {2, 6, 9},
+}
 
 if __name__ == "__main__":
     pass

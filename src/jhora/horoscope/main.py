@@ -18,15 +18,6 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
-"""
-    TODO: Check use of julian_day vs julian_years if used consistently
-    For example: Special Lagna/Ascendant Calculations require jd_years or years/months/60hrs and new tob
-"""
-"""
-    TODO: When selecting Janma, Annual, Tithi Pravesha - which TABS should it be applied and which ones not
-    For example only charts? Dhasa Bhukthi as well, how about other TABS line dosha, compatibility etc
-    Which TABS should always be based on NATAL CHART?
-"""
 import swisseph as swe
 from datetime import date
 from jhora import const, utils

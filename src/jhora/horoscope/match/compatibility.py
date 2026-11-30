@@ -174,7 +174,6 @@ raasi_max_score = 7
 NadiArray = [[0, 8, 8], [8, 0, 8], [8, 8, 0]]
 naadi_results = {0:'Not Matching',8:'Matching;'}
 naadi_max_score = 8
-""" TODO: Boy/Girl nak number and rasi number to be uniformly in range 1..27 and 1..12 throughout """
 class Ashtakoota:
     """
         To compute Marriage compatibility score Ashtakoota system based on boy and girl's birth star
@@ -249,7 +248,7 @@ class Ashtakoota:
         #print(self.boy_raasi_number-1,self.girl_raasi_number-1,vasiya_list[self.girl_raasi_number-1])
         return (self.boy_raasi_number-1) in vasiya_list[self.girl_raasi_number-1]  
     def vasiya_porutham(self,use_astroyogi_method=False): #vasiya porutham
-        """ TODO: Rasi half does not map to exactly patham 1/2 or 3/4. Rasi half is equal to 4.5 paadham precisely. 
+        """ Rasi half does not map to exactly patham 1/2 or 3/4. Rasi half is equal to 4.5 paadham precisely. 
             Correct way to do is get rasi longitude and check if less than 15 or greater than 15
             Approximate way without longitude is here below 
             For example - Dhanus/Sagitarius/9 first half is Moola(1-4), Pooradam (1-2)
