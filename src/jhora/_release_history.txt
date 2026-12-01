@@ -1,3 +1,4 @@
+V5.0.8.2 - house/longevity fix and horo_chart_tabs/samya table bold fix
 V5.0.8.1 - chara dasa fixed in dhasa_selector
 V5.0.8 - 5.0.7/1.0.5 fixes. Paapa/Dosha Samyam added. See README.md
 V5.0.6 - Added functional benefic/malefic functions to charts, corrected drik JD_UTC doc, translated browser title, removed Explain from web.

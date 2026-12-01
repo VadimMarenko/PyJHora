@@ -825,7 +825,7 @@ class ChartTabbed(QWidget):
         samyam_page = QWidget(); sh = QHBoxLayout(samyam_page)
 
         paapa_panel = QWidget(); pv = QVBoxLayout(paapa_panel)
-        self._paapa_samyam_label = QLabel(self.resources.get('paapa_samyam_str','Paapa Samyam'))
+        self._paapa_samyam_label = QLabel("<html><b>"+self.resources.get('paapa_samyam_str','Paapa Samyam')+"</b></html>")
         self._paapa_samyam_table = QTableWidget(0,2)
         self._paapa_samyam_table.setHorizontalHeaderLabels([
             self.resources.get('paapa_samyam_str','Paapa Samyam'),
@@ -836,7 +836,8 @@ class ChartTabbed(QWidget):
         pv.addWidget(self._paapa_samyam_table)
 
         dosha_panel = QWidget(); dv = QVBoxLayout(dosha_panel)
-        self._dosha_samyam_label = QLabel(self.resources.get('dosha_samyam_str','Dosha Samyam'))
+        self._dosha_samyam_label = QLabel(
+            "<html><b>" + self.resources.get('dosha_samyam_str','Dosha Samyam')+"</b></html>")
         self._dosha_samyam_table = QTableWidget(0,2)
         self._dosha_samyam_table.setHorizontalHeaderLabels([
             self.resources.get('dosha_samyam_str','Dosha Samyam'),
@@ -845,6 +846,8 @@ class ChartTabbed(QWidget):
         self._dosha_samyam_table.horizontalHeader().setStretchLastSection(True)
         dv.addWidget(self._dosha_samyam_label)
         dv.addWidget(self._dosha_samyam_table)
+        for _t in (self._paapa_samyam_table, self._dosha_samyam_table):
+            _t.horizontalHeader().setStyleSheet("QHeaderView { font-weight: bold }")        
 
         sh.addWidget(paapa_panel, 1)
         sh.addWidget(dosha_panel, 2)
@@ -3419,9 +3422,12 @@ class ChartTabbed(QWidget):
         except Exception as error:
             QMessageBox.critical(self, self.resources.get('dosha_samyam_str', 'Dosha Samyam'), str(error))
 
-    def _set_samyam_row(self, table, row, label, value):
-        table.setItem(row, 0, QTableWidgetItem(str(label)))
-        table.setItem(row, 1, QTableWidgetItem(str(value)))
+    def _set_samyam_row(self, table, row, label, value, bold=False):
+        for col, text in enumerate((label, value)):
+            item = QTableWidgetItem(str(text))
+            if bold:
+                f = item.font(); f.setBold(True); item.setFont(f)
+            table.setItem(row, col, item)
 
     def _populate_samyam_tables(self, paapa, dosha):
         r = self.resources
@@ -3436,7 +3442,8 @@ class ChartTabbed(QWidget):
             (r.get('strict_compatibility_str','Strict Compatibility'), yn(paapa['strict_compatible'])),
             (r.get('overall_compatibility_str','Overall Compatibility'), yn(paapa['compatible'])),
         ]
-        for row, item in enumerate(paapa_rows): self._set_samyam_row(self._paapa_samyam_table, row, *item)
+        for row, item in enumerate(paapa_rows):
+            self._set_samyam_row(self._paapa_samyam_table, row, *item, bold=(row == len(paapa_rows) - 1))
         comparison = dosha.get('comparison', {})
         self._dosha_samyam_table.setRowCount(len(comparison) + 6)
         row = 0
@@ -3453,8 +3460,8 @@ class ChartTabbed(QWidget):
             (r.get('girl_str','Girl') + ' ' + r.get('longevity_class_str','Longevity Class'), dosha['girl_longevity']['class']),
             (r.get('dasha_sandhi_str','Dasha Sandhi'), yn(dosha['dasha_sandhi']['present'])),
         ]
-        for item in extras:
-            self._set_samyam_row(self._dosha_samyam_table, row, *item); row += 1
+        for i, item in enumerate(extras):
+            self._set_samyam_row(self._dosha_samyam_table, row, *item, bold=(i == 0)); row += 1
         self._paapa_samyam_table.resizeColumnsToContents()
         self._dosha_samyam_table.resizeColumnsToContents()
 

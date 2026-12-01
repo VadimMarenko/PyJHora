@@ -1301,7 +1301,9 @@ def longevity(dob,tob,place,divisional_chart_factor=1):
             return const.longevity_years[pair1_longevity][pair2_longevity]
         elif pair1_longevity!=pair2_longevity and pair1_longevity != pair3_longevity and pair2_longevity != pair3_longevity:
             #print('All are not equal')
-            if p_to_h[const.MOON_ID]==p_to_h[const._ascendant_symbol] or p_to_h[const.MOON_ID] == p_to_h[(lagna_house+const.HOUSE_7)%12]:
+            if ( p_to_h[const.MOON_ID]==p_to_h[const._ascendant_symbol] 
+                or p_to_h[const.MOON_ID] == (lagna_house+const.HOUSE_7)%12
+            ):
                 #print('Order Pair 3 and 2')
                 return const.longevity_years[pair2_longevity][pair2_longevity]
             else:
