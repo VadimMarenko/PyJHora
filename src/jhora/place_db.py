@@ -18,11 +18,16 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# ---------------------------------------------------------------------------
+# Modified 2026-12-08 by Vadim Marenko for the Ukrainian localisation fork
+# of PyJHora (see FORK.md at the repository root).
+# ---------------------------------------------------------------------------
 """
     Release History:
     V4.8.6 - Added CSV/Pickle/SQLite config for 1K, 1K_IN, 10K, 10K_IN.
 """
 import csv
+import difflib
 import os
 import pickle
 import sqlite3
@@ -43,11 +48,169 @@ _sub_combining = re.compile(r'[\u0300-\u036f\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\uf
 _sub_non_alphanum = re.compile(r"[^a-z0-9]+").sub
 _normalize = unicodedata.normalize
 
+_APOSTROPHES = str.maketrans("", "", "'\u2019\u02bc`\u00b4")
+
+
 def normalize_text(text: str) -> str:
     if not text:
         return ""
+    # Apostrophes are dropped, not spaced: "Кам'янське" must romanise to
+    # "kamianske", while the generic rule below would give "kam anske".
+    text = text.translate(_APOSTROPHES)
+    # Cyrillic is romanised first: the shipped GeoNames files are Latin-only,
+    # so "Вінниця" has to become "vinnytsya" before it can match anything.
+    if _has_cyrillic(text):
+        text = _romanize(text.lower())
     # NFKD decomposes accents; the regex strips the combining marks instantly in C
     return _sub_non_alphanum(" ", _sub_combining("", _normalize("NFKD", text)).lower()).strip()
+
+
+# ---------------------------------------------------------------------------
+# Cyrillic queries
+# ---------------------------------------------------------------------------
+# Every alias in geonames_places_*.{csv,db,pkl} is Latin - the shipped data has
+# no Cyrillic at all (verified: 0 of 310k aliases). A user typing "Вінниця"
+# therefore got an empty completion list and "not found", although the city is
+# in the database.
+#
+# Fix: romanise Cyrillic before it reaches the index. _ROMAN_UA below is the
+# official Ukrainian scheme (KMU resolution 55), which is also how GeoNames
+# romanises Ukrainian place names, so "Вінниця" -> "vinnytsya" matches
+# alias_norm exactly. _ROMAN_RU covers the same names typed the other way
+# (и->i, є->e), so "Винница" -> "vinnitsa" resolves as well.
+_ROMAN_UA = {
+    "а": "a", "б": "b", "в": "v", "г": "h", "ґ": "g", "д": "d", "е": "e",
+    "є": "ye", "ж": "zh", "з": "z", "и": "y", "і": "i", "ї": "i", "й": "i",
+    "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r",
+    "с": "s", "т": "t", "у": "u", "ф": "f", "х": "kh", "ц": "ts", "ч": "ch",
+    "ш": "sh", "щ": "shch", "ь": "", "ю": "yu", "я": "ya",
+    # Russian-only letters, so mixed input still romanises instead of vanishing
+    "ё": "e", "ы": "y", "э": "e", "ъ": "", "ѐ": "e",
+}
+_ROMAN_RU = dict(_ROMAN_UA, и="i", є="e", ї="i", й="i", ы="y", ё="e")
+
+
+def _has_cyrillic(text) -> bool:
+    return any("\u0400" <= ch <= "\u04ff" for ch in str(text))
+
+
+def _romanize(text: str, table=None) -> str:
+    table = _ROMAN_UA if table is None else table
+    return "".join(table.get(ch, ch) for ch in text)
+
+
+_DOUBLE = re.compile(r"(.)\1+")
+
+
+def _collapse_doubles(text: str) -> str:
+    return _DOUBLE.sub(r"\1", text)
+
+
+def _query_variants(query) -> list:
+    """
+    Normalized forms of a query worth trying, best first.
+
+    A Cyrillic query yields several: the Ukrainian romanisation, the
+    Russian-spelling one, and - for "Вінниця, Україна" - the city part alone,
+    because the country name romanises to "ukraina" while the database says
+    "ukraine".
+    """
+    if query is None:
+        return []
+    raw = str(query).strip()
+    if not raw:
+        return []
+
+    out = []
+
+    def add(text):
+        norm = normalize_text(text)
+        if norm and norm not in out:
+            out.append(norm)
+
+    add(raw)
+    if _has_cyrillic(raw):
+        ru = _romanize(raw.lower(), _ROMAN_RU)
+        add(ru)
+        # "Винница" romanises to "vinnitsa" while GeoNames lists "Vinitsa",
+        # so the collapsed-double form is worth a try as well.
+        add(_collapse_doubles(ru))
+        parts = [p.strip() for p in raw.split(",") if p.strip()]
+        if len(parts) > 1:
+            add(parts[0])
+            add(_romanize(parts[0].lower(), _ROMAN_RU))
+    return out
+
+
+def _rank_results(results, query):
+    """
+    Put the most plausible match first.
+
+    Only used for Cyrillic queries: romanising loses information, so a short
+    romanised query ("Вінн" -> "vinn") also prefix-matches unrelated Latin
+    names, and the plain index order would offer Winnipeg before Vinnytsya.
+    Typing Cyrillic almost always means a place in a Cyrillic-script country,
+    so those come first; within them the city name is scored against the
+    romanised query with difflib, which is what makes "Одесса" give Odesa and
+    not Nova Odesa, and "Харк" give Kharkiv rather than Khark. Latin result
+    order is untouched.
+    """
+    if len(results) < 2:
+        return results
+    q = normalize_text(query)
+    if not q:
+        return results
+
+    def key(pair):
+        position, item = pair
+        label = normalize_text(item.split(" — ")[-1])
+        place = label.split(" ")[0]
+        score = difflib.SequenceMatcher(None, q, place).ratio()
+        if label.startswith(q):
+            score += 0.25
+        return (0 if _country_is_cyrillic(label) else 1,
+                -score,
+                len(place),
+                position)
+
+    return [item for _, item in sorted(enumerate(results), key=key)]
+
+
+# Countries whose names are written in Cyrillic; a Cyrillic query is far more
+# likely to mean one of these than a same-sounding town on another continent.
+_CYRILLIC_COUNTRIES = (
+    "ukraine", "russia", "belarus", "bulgaria", "serbia", "kazakhstan",
+    "north macedonia", "macedonia", "mongolia", "kyrgyzstan", "tajikistan",
+    "uzbekistan", "turkmenistan", "azerbaijan", "armenia", "georgia",
+    "moldova", "bosnia and herzegovina", "montenegro", "kosovo",
+)
+
+
+def _country_is_cyrillic(normalized_label):
+    return normalized_label.endswith(_CYRILLIC_COUNTRIES)
+
+
+def _search_all_variants(search_fn, query, limit):
+    """Run a search function once per query variant and merge the results."""
+    cyrillic = query is not None and _has_cyrillic(str(query))
+    # A romanised query is lossy, so collect a wider candidate set before
+    # ranking - otherwise a short query like "Вінн" -> "vinn" fills the whole
+    # list with Canadian/German towns that happen to come first in index order
+    # and Vinnytsya never reaches the ranking step.
+    fetch = max(limit, 200) if cyrillic else limit
+
+    results = []
+    seen = set()
+    for q in _query_variants(query):
+        for item in search_fn(q, fetch):
+            if item not in seen:
+                seen.add(item)
+                results.append(item)
+        if len(results) >= fetch:
+            break
+    if cyrillic:
+        results = _rank_results(results, query)
+    return results[:limit]
 
 
 def _build_world_city_index_from_csv():
@@ -1424,34 +1587,43 @@ def _memory_get_location_record(place_name=None):
 # PUBLIC SEARCH / LOOKUP API
 # ============================================================
 def search_places_for_completer(query, limit=15):
-    if _sqlite_enabled():
-        return _sqlite_search_places_for_completer(query, limit)
-
-    return _memory_search_places_contains(query, limit)
+    fn = _sqlite_search_places_for_completer if _sqlite_enabled() else _memory_search_places_contains
+    return _search_all_variants(fn, query, limit)
 
 
 def search_places_contains(query, limit=30):
-    if _sqlite_enabled():
-        return _sqlite_search_places_contains(query, limit)
-
-    return _memory_search_places_contains(query, limit)
+    fn = _sqlite_search_places_contains if _sqlite_enabled() else _memory_search_places_contains
+    return _search_all_variants(fn, query, limit)
 
 
 def get_exact_alias_labels(query, limit=15):
-    if _sqlite_enabled():
-        return _sqlite_get_exact_alias_labels(query, limit)
-
-    return _memory_get_exact_alias_labels(query, limit)
+    fn = _sqlite_get_exact_alias_labels if _sqlite_enabled() else _memory_get_exact_alias_labels
+    return _search_all_variants(fn, query, limit)
 
 
 def get_location_record(place_name=None):
-    if _sqlite_enabled():
-        return _sqlite_get_location_record(place_name)
+    db_lookup = (_sqlite_get_location_record if _sqlite_enabled()
+                 else _memory_get_location_record)
 
-    # CSV / PICKLE memory engines
-    rec = _memory_get_location_record(place_name)
+    rec = db_lookup(place_name)
     if rec:
         return rec
+
+    # A Cyrillic query cannot match the Latin-only index; retry the romanised
+    # variants before giving up. The name shown is the canonical label, so the
+    # place field ends up as "Vinnytsya, Vinnytsia, Ukraine", not "vinnytsya".
+    if place_name is not None and _has_cyrillic(str(place_name)):
+        for q in _query_variants(place_name)[1:]:
+            rec = db_lookup(q)
+            if rec:
+                rec["name"] = (rec.get("canonical_name")
+                               or rec.get("display_label")
+                               or rec["name"])
+                return rec
+
+    # SQLite never goes online: the engine either finds the place or it does not.
+    if _sqlite_enabled():
+        return None
 
     # Fallback logic
     if place_name is None or place_name.strip() == "":
