@@ -47,16 +47,14 @@ PROGRESS_EVERY = 10000
 # ============================================================
 
 def normalize_text(text: str) -> str:
-    """Normalize text for exact/prefix searching."""
-    if not text:
-        return ""
+    """Normalize text for exact/prefix searching.
 
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = text.lower()
-    text = re.sub(r"[^a-z0-9]+", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
-    return text
+    Delegates to place_db so a Cyrillic alias is stored in the same romanised
+    form the runtime searches for - two copies of this rule drifted apart once
+    already, and then "Тиврів" was indexed as an empty string.
+    """
+    from jhora.place_db import normalize_text as _normalize
+    return _normalize(text)
 
 
 def split_alt_names(value, sep=ALT_NAME_SEPARATOR):

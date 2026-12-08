@@ -1010,7 +1010,7 @@ def _sqlite_get_exact_alias_labels(query, limit=15):
         FROM aliases a
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm = ?
-        ORDER BY p.display_label
+        ORDER BY p.id
         LIMIT ?
     """, (q, int(limit)))
 
@@ -1068,7 +1068,7 @@ def _sqlite_search_places_for_completer(query, limit=15):
         FROM aliases a
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm = ?
-        ORDER BY a.is_primary DESC, p.display_label
+        ORDER BY a.is_primary DESC, p.id
         LIMIT ?
     """, (q, int(limit)))
     for row in cur.fetchall():
@@ -1085,7 +1085,7 @@ def _sqlite_search_places_for_completer(query, limit=15):
         FROM aliases a
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm >= ? AND a.alias_norm < ?
-        ORDER BY a.is_primary DESC, a.alias_norm, p.display_label
+        ORDER BY a.is_primary DESC, a.alias_norm, p.id
         LIMIT ?
     """, (lo, hi, int(limit * 3)))
 
@@ -1146,7 +1146,7 @@ def _sqlite_search_places_contains(query, limit=30):
         FROM aliases a
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm = ?
-        ORDER BY a.is_primary DESC, p.display_label
+        ORDER BY a.is_primary DESC, p.id
         LIMIT ?
     """, (q, int(limit)))
     for row in cur.fetchall():
@@ -1163,7 +1163,7 @@ def _sqlite_search_places_contains(query, limit=30):
         FROM aliases a
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm >= ? AND a.alias_norm < ?
-        ORDER BY a.is_primary DESC, a.alias_norm, p.display_label
+        ORDER BY a.is_primary DESC, a.alias_norm, p.id
         LIMIT ?
     """, (lo, hi, int(limit * 3)))
 
@@ -1179,7 +1179,7 @@ def _sqlite_search_places_contains(query, limit=30):
             FROM aliases a
             JOIN places p ON p.id = a.place_id
             WHERE a.alias_norm LIKE ?
-            ORDER BY a.is_primary DESC, a.alias_norm, p.display_label
+            ORDER BY a.is_primary DESC, a.alias_norm, p.id
             LIMIT ?
         """, ("%" + q + "%", int(limit * 2)))
 
@@ -1287,7 +1287,7 @@ def _sqlite_get_location_record(place_name=None):
         JOIN places p ON p.id = a.place_id
         WHERE a.alias_norm = ?
         GROUP BY p.id
-        ORDER BY primary_rank DESC, p.display_label
+        ORDER BY primary_rank DESC, p.id
         LIMIT 2
     """, (q,))
     rows = cur.fetchall()
@@ -1605,7 +1605,40 @@ def search_places_contains(query, limit=30):
 
 def get_exact_alias_labels(query, limit=15):
     fn = _sqlite_get_exact_alias_labels if _sqlite_enabled() else _memory_get_exact_alias_labels
-    return _search_all_variants(fn, query, limit)
+    variants = _query_variants(query)
+    labels = []
+    seen = set()
+    for q in variants:
+        for label in fn(q, limit):
+            if label not in seen:
+                seen.add(label)
+                labels.append(label)
+        if len(labels) >= limit:
+            break
+    return _rank_exact_labels(labels, limit)
+
+
+def _rank_exact_labels(labels, limit):
+    """
+    Order same-named places so the one people mean comes first.
+
+    Ukraine has three places called Lviv (mykolaivska, dniprovska and the city),
+    so a plain index order opens the disambiguation list with a village. An
+    oblast capital carries the name of its own oblast ("Lviv, Lviv, Ukraine",
+    "Kyiv, Kyiv City, Ukraine"), which is a cheap and reliable signal, so those
+    go first; the rest keep their index order.
+    """
+    def is_admin_centre(label):
+        parts = [p.strip() for p in label.split(",")]
+        if len(parts) < 2:
+            return False
+        city = normalize_text(parts[0])
+        state = normalize_text(parts[1]).replace(" city", "").replace(" oblast", "")
+        return bool(city) and city == state
+
+    order = sorted(enumerate(labels),
+                   key=lambda pair: (0 if is_admin_centre(pair[1]) else 1, pair[0]))
+    return [label for _, label in order][:limit]
 
 
 def get_location_record(place_name=None):
@@ -1735,7 +1768,7 @@ def debug_trace_alias(query, limit=20):
             FROM aliases a
             JOIN places p ON p.id = a.place_id
             WHERE a.alias_norm = ?
-            ORDER BY a.is_primary DESC, p.display_label
+            ORDER BY a.is_primary DESC, p.id
             LIMIT ?
         """, (q, int(limit)))
         rows = cur.fetchall()
