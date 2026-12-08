@@ -1,5 +1,5 @@
 {
-  "language": "ta",
+  "language": "en",
   "include_abhijith_in_special_thaara_calculation": false,
   "include_uranus_to_pluto": false,
   "include_islamic_calendar": false,
@@ -24,7 +24,7 @@
   "kali_start_year": 13,
   "ritu_per_solar_tamil_month": true,
   "use_aharghana_for_vaara_calcuation": false,
-  "astrology_engine": 1,
+  "astrology_engine": 2,
   "scorpio_owner_for_dhasa_calculations": null,
   "aquarius_owner_for_dhasa_calculations": null,
   "use_kp_dictionary_for_lords_calculation": false,
