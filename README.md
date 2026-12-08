@@ -1,3 +1,20 @@
+> ### Форк: українська локалізація · Fork: Ukrainian localisation
+>
+> Це **неофіційний форк** PyJHora (база — V5.0.8.2), версія форку **5.0.8.4**.
+> Додано: українська локалізація інтерфейсу та довгих текстів, українські назви
+> свят, перебудована база міст України з пошуком кирилицею. Астрономічний движок
+> (drik і Сур'я-Сіддганта) не змінювався.
+>
+> This is an **unofficial fork**, not an upstream release. Original code
+> © Open Astro Technologies, USA; main upstream developer — Sundar Sundaresan;
+> pañcāṅga core © 2013 Satish BD. The original repository
+> (`naturalstupid/PyJHora`) is deleted; the upstream history up to V5.0.8.2 is
+> mirrored at [varunagarwal-pro/PyJHora-Old](https://github.com/varunagarwal-pro/PyJHora-Old).
+>
+> Ліцензія — та сама, що в оригіналі: **GNU AGPL v3 або пізніша** (див. `LICENSE`).
+> Перелік змін, авторство, політика версій і вимоги AGPL — у [FORK.md](FORK.md).
+> Дефекти форку: https://github.com/VadimMarenko/PyJHora/issues
+
 JHora 5.0.8
 =================
 Python package containing almost all the features described in the book

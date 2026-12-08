@@ -17,6 +17,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# ---------------------------------------------------------------------------
+# Modified 2026-12-08 by Vadim Marenko for the Ukrainian localisation fork
+# of PyJHora (see FORK.md at the repository root).
+# ---------------------------------------------------------------------------
 """
 surya_sidhantha.py
 ====================

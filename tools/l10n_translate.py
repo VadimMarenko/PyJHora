@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# -*- coding: UTF-8 -*-
+# Copyright (C) 2026 Vadim Marenko <130446385+VadimMarenko@users.noreply.github.com>.
+#
+# New file of the Ukrainian localisation fork of PyJHora (see FORK.md at the
+# repository root). Licensed under the same terms as PyJHora itself:
+# GNU Affero General Public License v3 or later, see LICENSE.
 """Розбиття мовних JSON на пакети для перекладу і склеювання назад.
 
 Ланцюжок:

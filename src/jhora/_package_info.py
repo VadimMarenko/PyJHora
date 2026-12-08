@@ -30,11 +30,12 @@ author_email = "carnaticmusicguru2015@comcast.net"
 
 description = "A Python package for generating Indian style calendar, panchang, horoscope and compatibility"
 
-url = "https://github.com/naturalstupid/PyJHora"
+url = "https://github.com/VadimMarenko/PyJHora"
 
 project_urls = {
-    "Source Code": "https://github.com/naturalstupid/PyJHora",
-    "Documentation": "https://github.com/naturalstupid/PyJHora",
+    "Source Code": "https://github.com/VadimMarenko/PyJHora",
+    "Documentation": "https://github.com/VadimMarenko/PyJHora",
+    "Upstream (archived)": "https://github.com/varunagarwal-pro/PyJHora-Old",
 }
 
 #install_requires = ['itertools', "configparser", 'operator', 'collections', 'enum', 'csv', 'numpy', 'scamp', 'math', 're', 'regex', 'random',]

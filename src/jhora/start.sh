@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Запуск GUI PyJHora V5 (PyQt6).
 # Використовує venv з форку ~/Проекти/PyJHora (якщо є), інакше створює власний.
+#
+# New file of the Ukrainian localisation fork of PyJHora (see FORK.md at the
+# repository root); copyright (C) 2026 Vadim Marenko. Same licence as PyJHora:
+# GNU Affero General Public License v3 or later, see LICENSE.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

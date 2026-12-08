@@ -21,6 +21,9 @@
 # ---------------------------------------------------------------------------
 # Modified 2026-12-08 by Vadim Marenko for the Ukrainian localisation fork
 # of PyJHora (see FORK.md at the repository root).
+# New file of the fork (not present upstream); fork code copyright (C) 2026
+# Vadim Marenko. Upstream header kept because the CSV format and the
+# upstream data files it rewrites are Open Astro Technologies' code.
 # ---------------------------------------------------------------------------
 """Rebuild one country's block of geonames_places_5k.csv from the GeoNames dump.
 

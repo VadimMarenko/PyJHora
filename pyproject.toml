@@ -2,9 +2,14 @@
 requires = ["setuptools>=63.0"]
 build-backend = "setuptools.build_meta"
 
+# ---------------------------------------------------------------------------
+# Modified 2026-12-08 by Vadim Marenko for the Ukrainian localisation fork
+# of PyJHora (see FORK.md at the repository root).
+# ---------------------------------------------------------------------------
+
 [project]
 name = "PyJHora"
-description = "Complete Vedic Astrology Python package and SarvaJyotish Web Service."
+description = "Complete Vedic Astrology Python package and SarvaJyotish Web Service (Ukrainian localisation fork)."
 version = "5.0.8.4"
 authors = [
 	{name="Sundar Sundaresan",email = "carnaticmusicguru2015@comcast.net"},
@@ -42,9 +47,10 @@ dependencies = [
 ]
 
 [project.urls]
-homepage = "https://github.com/naturalstupid/pyjhora"
-repository = "https://github.com/naturalstupid/pyjhora"
-Issues = "https://github.com/naturalstupid/pyjhora/issues"
+homepage = "https://github.com/VadimMarenko/PyJHora"
+repository = "https://github.com/VadimMarenko/PyJHora"
+Issues = "https://github.com/VadimMarenko/PyJHora/issues"
+Upstream = "https://github.com/varunagarwal-pro/PyJHora-Old"
 
 [tool.setuptools.package-data]
 "jhora.lang" = ["*"]
