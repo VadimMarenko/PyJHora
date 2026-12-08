@@ -104,11 +104,18 @@ def _romanize(text: str, table=None) -> str:
     return "".join(table.get(ch, ch) for ch in text)
 
 
-_DOUBLE = re.compile(r"(.)\1+")
+_DOUBLE = re.compile(r"([b-df-hj-np-tv-z])\1+")
 
 
 def _collapse_doubles(text: str) -> str:
-    return _DOUBLE.sub(r"\1", text)
+    """Collapse doubled CONSONANTS only ("vinnitsa" -> "vinitsa").
+
+    Vowels are left alone on purpose: collapsing "kiiv" gave "kiv", which is
+    Chișinău's airport code in the alias table, so a query for "Київ" resolved
+    to Moldova. Short results are not worth searching either.
+    """
+    collapsed = _DOUBLE.sub(r"\1", text)
+    return collapsed if len(collapsed) >= 4 else text
 
 
 def _query_variants(query) -> list:
@@ -1290,14 +1297,24 @@ def _sqlite_get_location_record(place_name=None):
         ORDER BY primary_rank DESC, p.id
         LIMIT 2
     """, (q,))
-    rows = cur.fetchall()
-    if len(rows) == 1:
-        rec = _sqlite_row_to_record(rows[0])
+    records = [_sqlite_row_to_record(row) for row in cur.fetchall()]
+    records = [rec for rec in records if rec]
+    if len(records) == 1:
+        rec = records[0]
         canonical_name = rec["name"]
         rec["canonical_name"] = canonical_name
         rec["name"] = display_text if display_text else canonical_name
         return rec
-    elif len(rows) > 1:
+    if len(records) > 1:
+        # Identical labels are indistinguishable in a pick list; take the first
+        # (larger) place instead of failing. Only truly different labels are
+        # ambiguous.
+        if len({rec["display_label"] for rec in records}) == 1:
+            rec = records[0]
+            canonical_name = rec["name"]
+            rec["canonical_name"] = canonical_name
+            rec["name"] = display_text if display_text else canonical_name
+            return rec
         return None
 
     # 3) Nominatim fallback -- tried FIRST, since it's a real, documented
@@ -1577,8 +1594,26 @@ def _memory_get_location_record(place_name=None):
     # 2) alias match
     record_ids = _backend.alias_map.get(normalized_input)
     if record_ids:
+        # One place can be listed under several spellings that normalize the
+        # same way ("Буча" and "Bucha" both give "bucha"), so the list may hold
+        # the same record twice - count DISTINCT places, otherwise a perfectly
+        # unambiguous town looks ambiguous and falls through to Nominatim
+        # ("Буча" once resolved to Buka in Papua New Guinea).
+        record_ids = list(dict.fromkeys(record_ids))
         if len(record_ids) == 1:
             rec = dict(_backend.records[record_ids[0]])  # copy
+            canonical_name = rec["name"]
+            rec["canonical_name"] = canonical_name
+            rec["name"] = display_text if display_text else canonical_name
+            return rec
+
+        # Two places can share the identical label ("Bucha, Kyiv, Ukraine" is
+        # both the town and a nearby village). The user cannot tell them apart
+        # in a list, so offer the first - which is the larger one, because the
+        # index is built in population order - instead of failing the lookup.
+        labels = {_backend.records[i]["display_label"] for i in record_ids}
+        if len(labels) == 1:
+            rec = dict(_backend.records[record_ids[0]])
             canonical_name = rec["name"]
             rec["canonical_name"] = canonical_name
             rec["name"] = display_text if display_text else canonical_name
@@ -1606,10 +1641,13 @@ def search_places_contains(query, limit=30):
 def get_exact_alias_labels(query, limit=15):
     fn = _sqlite_get_exact_alias_labels if _sqlite_enabled() else _memory_get_exact_alias_labels
     variants = _query_variants(query)
+    # Ask for a wide candidate set: the SQL side limits by p.id before any
+    # ranking, so a small limit can cut the very place that should be first.
+    fetch = max(limit, 100)
     labels = []
     seen = set()
     for q in variants:
-        for label in fn(q, limit):
+        for label in fn(q, fetch):
             if label not in seen:
                 seen.add(label)
                 labels.append(label)
@@ -1661,7 +1699,8 @@ def get_location_record(place_name=None):
                                or rec["name"])
                 return rec
 
-    # SQLite never goes online: the engine either finds the place or it does not.
+    # The SQLite path already runs its own Nominatim fallback internally, so
+    # falling through here would only repeat the request.
     if _sqlite_enabled():
         return None
 
