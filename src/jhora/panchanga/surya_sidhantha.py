@@ -862,10 +862,14 @@ def _sighra_geocentric_longitude_modern(jd_ut, planet):
     correction = math.degrees(math.atan2(numerator, denominator))
     return (H + correction) % 360.0
 def _true_longitude_modern_sighra(jd, place, planet):
-    from jhora.panchanga.drik import get_ayanamsa_value as drik_ayanamsa_value
+    # Must use the REAL swisseph module: `jhora.panchanga.drik` is replaced by
+    # the active-engine proxy, so in SS mode this import returned this very
+    # module's get_ayanamsa_value(), which demands a place argument and raised
+    # ValueError - model 10 was unusable from the GUI.
+    from jhora.panchanga import _real_drik as _rd
     jd_ut = jd - place.timezone / 24.0
     tropical_long = _sighra_geocentric_longitude_modern(jd_ut, planet)
-    ayanamsa = drik_ayanamsa_value(jd_ut)
+    ayanamsa = _rd.get_ayanamsa_value(jd_ut)
     return (tropical_long - ayanamsa) % 360.0
 # Public API: planetary longitude
 def _calculate_beeja_correction(jd, place, planet):
