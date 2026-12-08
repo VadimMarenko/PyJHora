@@ -16,6 +16,10 @@
 #  If not, see <http://www.gnu.org/licenses/>.                                                   #
 #  ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++  #
 
+# ---------------------------------------------------------------------------
+# Modified 2026-12-08 by Vadim Marenko for the Ukrainian localisation fork
+# of PyJHora (see FORK.md at the repository root).
+# ---------------------------------------------------------------------------
 name = "PyJHora"
 
 version = "5.0.8.3"
