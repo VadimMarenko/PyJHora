@@ -2,7 +2,13 @@
 
 Цей репозиторій — **форк** проєкту PyJHora, а не офіційний реліз автора.
 
-    Оригінал:  https://github.com/naturalstupid/PyJHora  (автор: Sundar Sundaresan)
+    Оригінал:  https://github.com/naturalstupid/PyJHora  (репо видалено,
+               публічна копія історії до V5.0.8.2:
+               https://github.com/varunagarwal-pro/PyJHora-Old)
+    Авторство: © Open Astro Technologies, USA — правовласник коду;
+               основний комітер/розробник — Sundar Sundaresan (naturalstupid),
+               у команді проєкту також Nitin Taluja (alyssNitin);
+               панчанґа-ядро (drik/info/eclipse/hijri) — © 2013 Satish BD
     Форк:      https://github.com/VadimMarenko/PyJHora    (супровід: Vadim Marenko)
     База:      тег V5.0.8.2
     Ліцензія:  GNU AGPL v3 або пізніша (див. LICENSE) — та сама, що в оригіналі
