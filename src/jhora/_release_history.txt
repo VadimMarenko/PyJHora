@@ -1,3 +1,4 @@
+V5.0.8.4 - Ukrainian place search: Cyrillic queries romanised to the GeoNames index, official KMU 55 spelling as an extra variant, place database rebuilt for Ukraine from the GeoNames dump (994 -> 10703 places, Cyrillic aliases restored, consistent oblast names, larger places and oblast capitals ranked first)
 V5.0.8.3 - Ukrainian (uk) localisation: UI strings, festival names, all long-text JSON (yogas, dosha, predictions, dasha, amsa rulers); hard-coded English labels removed
 V5.0.8.2 - house/longevity fix and horo_chart_tabs/samya table bold fix
 V5.0.8.1 - chara dasa fixed in dhasa_selector
