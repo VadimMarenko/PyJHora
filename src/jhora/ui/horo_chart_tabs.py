@@ -862,12 +862,12 @@ class ChartTabbed(QWidget):
         v_layout = QVBoxLayout()
         self._amsa_chart_combo = QComboBox()
         self._amsa_vargas = const.amsa_supported_vargas#list(const.amsa_rulers.keys())
-        _amsa_ruler_list = [_chart_names[const.division_chart_factors.index(ak)] for ak in self._amsa_vargas]
+        _amsa_ruler_list = [self.resources[_chart_names[const.division_chart_factors.index(ak)]] for ak in self._amsa_vargas]
         self._amsa_chart_combo.addItems(_amsa_ruler_list); self._current_amsa_chart_index = 13
         self._amsa_chart_combo.setCurrentIndex(self._current_amsa_chart_index)
         h_layout1 = QHBoxLayout()
         h_layout1.addWidget(self._amsa_chart_combo)        
-        self._amsa_chart_option_button = QPushButton('Select Chart Options')
+        self._amsa_chart_option_button = QPushButton(self.resources['chart_options_str'])
         self._amsa_chart_option_button.clicked.connect(self._show_amsa_chart_options)
         self._amsa_chart_option_button.setEnabled(True)
         h_layout1.addWidget(self._amsa_chart_option_button)
@@ -980,7 +980,7 @@ class ChartTabbed(QWidget):
         self._sphuta_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._sphuta_chart_combo.currentIndexChanged.connect(self._sphuta_chart_selection_changed)
         h_layout1.addWidget(self._sphuta_chart_combo)        
-        self._sphuta_chart_option_button = QPushButton('Select Chart Options')
+        self._sphuta_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._sphuta_chart_option_button.setFlat(True)
         #self._sphuta_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._sphuta_chart_option_button.clicked.connect(self._show_sphuta_chart_options)
@@ -991,7 +991,7 @@ class ChartTabbed(QWidget):
         self._sphuta_option_info_label.setEnabled(False)
         #self._sphuta_option_info_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         h_layout1.addWidget(self._sphuta_option_info_label)
-        self._varnada_option_button = QPushButton('Varnada Options')
+        self._varnada_option_button = QPushButton(self.resources['varnada_options_str'])
         self._varnada_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._varnada_option_button.clicked.connect(self._show_varnada_options)
         h_layout1.addWidget(self._varnada_option_button)
@@ -1031,7 +1031,7 @@ class ChartTabbed(QWidget):
             varga_index = self._sphuta_custom_varga
         self._varnada_method_index = self._varnada_varga_dict[varga_index]
         self._varnada_option_info_label.setText(_varnada_method_options[self._varnada_method_index-1])
-        dlg = options_dialog.OptionDialog(title='Varnada Options',option_label='Select Varnatha Lagna options from',
+        dlg = options_dialog.OptionDialog(title=self.resources['varnada_options_str'],option_label=self.resources['varnada_option_label_str'],
                      options_list=_varnada_method_options,default_options=self._varnada_method_index-1,
                      multi_selection=False)
         if dlg.exec()==1:
@@ -1165,7 +1165,7 @@ class ChartTabbed(QWidget):
         self._arudha_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._arudha_chart_combo.currentIndexChanged.connect(self._graha_arudha_chart_selection_changed)
         h_layout1.addWidget(self._arudha_chart_combo)        
-        self._arudha_chart_option_button = QPushButton('Select Chart Options')
+        self._arudha_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._arudha_chart_option_button.setFlat(True)
         #self._arudha_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._arudha_chart_option_button.clicked.connect(self._show_arudha_chart_options)
@@ -1181,7 +1181,7 @@ class ChartTabbed(QWidget):
         self._bhava_arudha_label1 = QLabel('')
         h_layout1.addWidget(self._bhava_arudha_label1)
         self._bhava_arudha_combo = QComboBox()
-        self._bhava_arudha_combo.addItems(_bhava_arudha_list)
+        self._bhava_arudha_combo.addItems([self.resources[r] for r in _bhava_arudha_list])
         self._bhava_arudha_combo.currentIndexChanged.connect(self._graha_arudha_chart_selection_changed)
         h_layout1.addWidget(self._bhava_arudha_combo)
         self._bhava_arudha_label2 = QLabel('')
@@ -1587,7 +1587,7 @@ class ChartTabbed(QWidget):
         self._bhava_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._bhava_chart_combo.currentIndexChanged.connect(self._bhava_chart_selection_changed)
         h_layout1.addWidget(self._bhava_chart_combo)
-        self._bhava_chart_option_button = QPushButton('Select Chart Options')
+        self._bhava_chart_option_button = QPushButton(self.resources['chart_options_str'])
         self._bhava_chart_option_button.clicked.connect(self._show_bhava_chart_options)
         self._bhava_chart_option_button.setEnabled(False)
         h_layout1.addWidget(self._bhava_chart_option_button)
@@ -1755,7 +1755,7 @@ class ChartTabbed(QWidget):
         self._chakra_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._chakra_chart_combo.currentIndexChanged.connect(self._chakra_chart_selection_changed)
         h_layout1.addWidget(self._chakra_chart_combo)
-        self._chakra_chart_option_button = QPushButton('Select Chart Options')
+        self._chakra_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._chakra_chart_option_button.setFlat(True)
         #self._chakra_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._chakra_chart_option_button.clicked.connect(self._show_chakra_chart_options)
@@ -1771,7 +1771,7 @@ class ChartTabbed(QWidget):
         h_layout1 = QHBoxLayout()
         self._chakra_options_group = QButtonGroup()
         for c in range(len(_available_chakras)):
-            btn = QRadioButton(_available_chakras[c])
+            btn = QRadioButton(self.resources[_available_chakras[c]+'_str'])
             self._chakra_options_group.addButton(btn,c)
             h_layout1.addWidget(btn)
         self._chakra_options_group.button(0).setChecked(True)
@@ -1903,7 +1903,7 @@ class ChartTabbed(QWidget):
         self._kpinfo_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._kpinfo_chart_combo.currentIndexChanged.connect(self._kpinfo_chart_selection_changed)
         h_layout1.addWidget(self._kpinfo_chart_combo)
-        self._kpinfo_chart_option_button = QPushButton('Select Chart Options')
+        self._kpinfo_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._kpinfo_chart_option_button.setFlat(True)
         #self._kpinfo_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._kpinfo_chart_option_button.clicked.connect(self._show_kpinfo_chart_options)
@@ -2045,7 +2045,7 @@ class ChartTabbed(QWidget):
         self._kundali_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._kundali_chart_combo.currentIndexChanged.connect(self._kundali_chart_selection_changed)
         h_layout1.addWidget(self._kundali_chart_combo)
-        self._kundali_chart_option_button = QPushButton('Select Chart Options')
+        self._kundali_chart_option_button = QPushButton(self.resources['chart_options_str'])
         self._kundali_chart_option_button.clicked.connect(self._show_kundali_chart_options)
         self._kundali_chart_option_button.setEnabled(False)
         h_layout1.addWidget(self._kundali_chart_option_button)
@@ -2065,10 +2065,10 @@ class ChartTabbed(QWidget):
         kwargs.update(chart_config["args"])
         self._kundali_charts.append(ChartClass(**kwargs))
         h_layout.addWidget(self._kundali_charts[tab_index+c-_tabcount_before_chart_tab])
-        self._chart_info_label1.setText('Chart Information')
+        self._chart_info_label1.setText(self.resources['chart_information_str'])
         h_layout.addWidget(self._chart_info_label1)
         self._chart_info_label1.setStyleSheet('font-size:'+str(_chart_info_label_font_size)+'pt')
-        self._chart_info_label2.setText('Chart Information')
+        self._chart_info_label2.setText(self.resources['chart_information_str'])
         h_layout.addWidget(self._chart_info_label2)
         self._chart_info_label2.setStyleSheet('font-size:'+str(_chart_info_label_font_size)+'pt')
         h_layout.setSpacing(_margin_between_chart_and_info)
@@ -2204,7 +2204,7 @@ class ChartTabbed(QWidget):
         self._saham_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._saham_chart_combo.currentIndexChanged.connect(self._saham_chart_selection_changed)
         h_layout1.addWidget(self._saham_chart_combo)
-        self._saham_chart_option_button = QPushButton('Select Chart Options')
+        self._saham_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._saham_chart_option_button.setFlat(True)
         #self._saham_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._saham_chart_option_button.clicked.connect(self._show_saham_chart_options)
@@ -2361,7 +2361,7 @@ class ChartTabbed(QWidget):
         self._drishti_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._drishti_chart_combo.currentIndexChanged.connect(self._drishti_chart_selection_changed)
         h_layout1.addWidget(self._drishti_chart_combo)
-        self._drishti_chart_option_button = QPushButton('Select Chart Options')
+        self._drishti_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._drishti_chart_option_button.setFlat(True)
         #self._drishti_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._drishti_chart_option_button.clicked.connect(self._show_drishti_chart_options)
@@ -2563,7 +2563,7 @@ class ChartTabbed(QWidget):
         self._argala_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._argala_chart_combo.currentIndexChanged.connect(self._argala_chart_selection_changed)
         h_layout1.addWidget(self._argala_chart_combo)
-        self._argala_chart_option_button = QPushButton('Select Chart Options')
+        self._argala_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._argala_chart_option_button.setFlat(True)
         #self._argala_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._argala_chart_option_button.clicked.connect(self._show_argala_chart_options)
@@ -2718,7 +2718,7 @@ class ChartTabbed(QWidget):
         self._shodhaya_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._shodhaya_chart_combo.currentIndexChanged.connect(self._shodhaya_chart_selection_changed)
         h_layout1.addWidget(self._shodhaya_chart_combo)
-        self._shodhaya_chart_option_button = QPushButton('Select Chart Options')
+        self._shodhaya_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._shodhaya_chart_option_button.setFlat(True)
         #self._shodhaya_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._shodhaya_chart_option_button.clicked.connect(self._show_shodhaya_chart_options)
@@ -2735,10 +2735,10 @@ class ChartTabbed(QWidget):
         self._shodhaya_table2 = QTableWidget(3,8)  ## V5.0.7 Added Lagna Column hence 8 now
         self._shodhaya_table_label2 = QLabel() 
         """ create tables in shodhaya tab """
-        self._shodhaya_table_label1.setText('Ashtaka Varga (After reduction)')
+        self._shodhaya_table_label1.setText(self.resources['ashtaka_varga_after_reduction_str'])
         delegate = AlignDelegate(self._shodhaya_table1)
         self._shodhaya_table1.setItemDelegate(delegate)
-        self._shodhaya_table_label2.setText('Ashtaka Varga (Shodhaya Pinda)')
+        self._shodhaya_table_label2.setText(self.resources['ashtaka_varga_shodhaya_pinda_str'])
         delegate = AlignDelegate(self._shodhaya_table2)
         self._shodhaya_table2.setItemDelegate(delegate)
         v_layout.addWidget(self._shodhaya_table_label1)
@@ -2877,7 +2877,7 @@ class ChartTabbed(QWidget):
         self._ashtaka_chart_combo.SizeAdjustPolicy.AdjustToContents
         self._ashtaka_chart_combo.currentIndexChanged.connect(self._ashtaka_chart_selection_changed)
         h_layout1.addWidget(self._ashtaka_chart_combo)
-        self._ashtaka_chart_option_button = QPushButton('Select Chart Options')
+        self._ashtaka_chart_option_button = QPushButton(self.resources['chart_options_str'])
         #self._ashtaka_chart_option_button.setFlat(True)
         #self._ashtaka_chart_option_button.setStyleSheet("border: 2px solid black;font-size:12px; font-weight:bold;")
         self._ashtaka_chart_option_button.clicked.connect(self._show_ashtaka_chart_options)
@@ -3050,7 +3050,7 @@ class ChartTabbed(QWidget):
         self._name_label = QLabel("Name:")
         self._row1_h_layout.addWidget(self._name_label)
     
-        self._name_text = QLineEdit("Today")
+        self._name_text = QLineEdit(self.resources['today_str'])
         self._name = self._name_text.text()
         self._name_text.setToolTip('Enter your name')
         # Name usually does not affect horoscope calculation.
@@ -3277,7 +3277,7 @@ class ChartTabbed(QWidget):
 
         # Compatibility mode selector. Nakshathra remains the default/current UI.
         self._compat_mode_group = QButtonGroup(self)
-        self._nakshathra_compat_radio = QRadioButton('Nakshathra Compatibility')
+        self._nakshathra_compat_radio = QRadioButton(self.resources['nakshatra_compatibility_str'])
         self._samyam_compat_radio = QRadioButton('Paapa/Dosha Samyam')
         self._compat_mode_group.addButton(self._nakshathra_compat_radio, 0)
         self._compat_mode_group.addButton(self._samyam_compat_radio, 1)
@@ -3316,25 +3316,25 @@ class ChartTabbed(QWidget):
         self._comp_h_layout.addWidget(self._min_score_combo)
 
         # Same input row is reused for Samyam. These are hidden in Nakshathra mode.
-        self._samyam_dob_label = QLabel('DOB')
+        self._samyam_dob_label = QLabel(self.resources['dob_short_str'])
         self._samyam_dob_text = QLineEdit('')
         self._samyam_dob_text.setMaximumWidth(95)
-        self._samyam_tob_label = QLabel('TOB')
+        self._samyam_tob_label = QLabel(self.resources['tob_short_str'])
         self._samyam_tob_text = QLineEdit('')
         self._samyam_tob_text.setMaximumWidth(75)
-        self._samyam_place_label = QLabel('Place')
+        self._samyam_place_label = QLabel(self.resources['place_short_str'])
         self._samyam_place_widget = PlaceWidget(
-            self, initial_text='', placeholder_text='Other person place',
+            self, initial_text='', placeholder_text=self.resources['other_person_place_str'],
             tooltip_text='Enter other person place of birth, country name')
         self._samyam_place_text = self._samyam_place_widget.lineEdit()
         self._samyam_place_widget.setMaximumWidth(220)
-        self._samyam_lat_label = QLabel('Lat')
+        self._samyam_lat_label = QLabel(self.resources['lat_short_str'])
         self._samyam_lat_text = QLineEdit(''); self._samyam_lat_text.setMaximumWidth(75)
-        self._samyam_long_label = QLabel('Long')
+        self._samyam_long_label = QLabel(self.resources['long_short_str'])
         self._samyam_long_text = QLineEdit(''); self._samyam_long_text.setMaximumWidth(75)
         self._samyam_tz_label = QLabel('TZ')
         self._samyam_tz_text = QLineEdit(''); self._samyam_tz_text.setMaximumWidth(55)
-        self._show_samyam_button = QPushButton('Show Samyam')
+        self._show_samyam_button = QPushButton(self.resources['show_samyam_str'])
         self._show_samyam_button.clicked.connect(self._show_samyam_results)
         self._samyam_place_widget.locationResolved.connect(self._on_samyam_location_resolved)
         self._samyam_input_widgets = [
@@ -3923,7 +3923,7 @@ class ChartTabbed(QWidget):
                 self._sthree_dheerga_porutham_checkbox.setText(msgs['sthree_dheerga_match_str'])#.split()[0])
                 self._sthree_dheerga_porutham_checkbox.setStyleSheet('font-size:'+str(_main_ui_label_button_font_size)+'pt')
                 self._sthree_dheerga_porutham_checkbox.setToolTip(msgs['sthree_dheerga_tooltip_str'])
-                self._nakshathra_compat_radio.setText(msgs.get('nakshathra_compatibility_str', 'Nakshathra Compatibility'))
+                self._nakshathra_compat_radio.setText(msgs.get('nakshatra_compatibility_str', 'Nakshathra Compatibility'))
                 self._samyam_compat_radio.setText(msgs.get('paapa_samyam_str', 'Paapa Samyam') + ' / ' + msgs.get('dosha_samyam_str', 'Dosha Samyam'))
                 self._show_samyam_button.setText(msgs.get('show_samyam_str', 'Show Samyam'))
                 self._min_score_label.setText(msgs['min_score_label_str'])

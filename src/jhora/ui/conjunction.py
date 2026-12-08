@@ -239,7 +239,7 @@ class GeneralConjunctionDialog(QDialog):
         self._dhasa_level_index = const.MAHA_DHASA_DEPTH.ANTARA
         param_row.addWidget(self._dhasa_level_combo)
         v_layout.addLayout(param_row)
-        self._show_all_dhasa_level_check = QCheckBox("Show all dhasa levels")
+        self._show_all_dhasa_level_check = QCheckBox(utils.resource_strings['show_all_dhasa_levels_str'])
         self._show_all_dhasa_level_check.setChecked(False)
         v_layout.addWidget(self._show_all_dhasa_level_check)
         # ------------------------------------
@@ -256,7 +256,7 @@ class GeneralConjunctionDialog(QDialog):
         self._tob_label = QLabel(self.res['time_of_birth_str'])
         datetime_row.addWidget(self._tob_label)
         self._tob_text = QLineEdit(f"{hh}:{mm}:{ss}")
-        self._tob_text.setToolTip('Enter time of birth in the format HH:MM:SS if afternoon use 12+ hours')
+        self._tob_text.setToolTip(utils.resource_strings['tob_tooltip_str'])
         datetime_row.addWidget(self._tob_text)
         self._after_before_combo = QComboBox()
         datetime_row.addWidget(self._after_before_combo)

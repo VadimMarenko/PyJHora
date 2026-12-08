@@ -80,7 +80,7 @@ class VargaChartOptionsDialog(QDialog):
         radGroup.addButton(self._custom_non_cycle_option)
         self._custom_base_combo = QComboBox()
         self._custom_base_combo.addItems(['Aries Always','The rasi itself'])
-        self._base_label = QLabel('Select Base Rasi Option:')
+        self._base_label = QLabel(utils.resource_strings['dn_select_base_option_str']+':')
         self._custom_count_from_end_of_sign_check = QCheckBox(self.res['dn_custom_count_from_end_of_sign_str'])
         if self._count_from_end_of_sign  is not None:
             self._custom_count_from_end_of_sign_check.setChecked(self._count_from_end_of_sign)

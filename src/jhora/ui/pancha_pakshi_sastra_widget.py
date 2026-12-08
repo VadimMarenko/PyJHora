@@ -177,17 +177,17 @@ class PanchaPakshiSastraWidget(QWidget):
         v_layout = QVBoxLayout()
 
         h_layout = QHBoxLayout()
-        _dob_label = QLabel("Date:")
+        _dob_label = QLabel(utils.resource_strings['date_str'])
         h_layout.addWidget(_dob_label)
         self._dob_text = QLineEdit('')
-        self._dob_text.setToolTip('Date in the format YYYY,MM,DD')
+        self._dob_text.setToolTip(utils.resource_strings['dob_tooltip_str'])
         _dob_label.setMaximumWidth(75)
         self._dob_text.setMaximumWidth(75)
         h_layout.addWidget(self._dob_text)
-        _tob_label = QLabel("Time:")
+        _tob_label = QLabel(utils.resource_strings['time_of_birth_str'])
         h_layout.addWidget(_tob_label)
         self._tob_text = QLineEdit('')
-        self._tob_text.setToolTip('Enter time in the format HH:MM:SS if afternoon use 12+ hours')
+        self._tob_text.setToolTip(utils.resource_strings['tob_tooltip_str'])
         _tob_label.setMaximumWidth(75)
         self._tob_text.setMaximumWidth(75)
         current_date_str,current_time_str = datetime.now().strftime('%Y,%m,%d;%H:%M:%S').split(';')
@@ -201,8 +201,8 @@ class PanchaPakshiSastraWidget(QWidget):
         self._place_widget = PlaceWidget(
             self,
             initial_text=self._place_name,
-            placeholder_text="Enter place of birth, country name",
-            tooltip_text="Enter place of birth, country name",
+            placeholder_text=utils.resource_strings['place_tooltip_str'],
+            tooltip_text=utils.resource_strings['place_tooltip_str'],
             min_chars=2,
             debounce_ms=150
         )
@@ -210,25 +210,25 @@ class PanchaPakshiSastraWidget(QWidget):
         self._place_text = self._place_widget.lineEdit()
         self._place_widget.textEditedSignal.connect(self._resize_place_text_size)
         self._place_widget.placeSelected.connect(self._get_location)
-        self._place_text.setToolTip('Enter place of birth, country name')
+        self._place_text.setToolTip(utils.resource_strings['place_tooltip_str'])
         h_layout.addWidget(self._place_widget)
-        self._lat_label = QLabel("Latidude:")
+        self._lat_label = QLabel(utils.resource_strings['latitude_str']+':')
         h_layout.addWidget(self._lat_label)
         self._lat_text = QLineEdit('')
         self._latitude = 0.0
-        self._lat_text.setToolTip('Enter Latitude preferably exact at place of birth: Format: +/- xx.xxx')
+        self._lat_text.setToolTip(utils.resource_strings['latitude_tooltip_str'])
         h_layout.addWidget(self._lat_text)
-        self._long_label = QLabel("Longitude:")
+        self._long_label = QLabel(utils.resource_strings['longitude_str']+':')
         h_layout.addWidget(self._long_label)
         self._long_text = QLineEdit('')
         self._longitude = 0.0
-        self._long_text.setToolTip('Enter Longitude preferably exact at place of birth. Format +/- xx.xxx')
+        self._long_text.setToolTip(utils.resource_strings['longitude_tooltip_str'])
         h_layout.addWidget(self._long_text)
-        self._tz_label = QLabel("Time Zone:")
+        self._tz_label = QLabel(utils.resource_strings['timezone_offset_str']+':')
         h_layout.addWidget(self._tz_label)
         self._tz_text = QLineEdit('')
         self._time_zone = 0.0
-        self._tz_text.setToolTip('Enter Time offset from GMT e.g. -5.5 or 4.5')
+        self._tz_text.setToolTip(utils.resource_strings['timezone_tooltip_str'])
         h_layout.addWidget(self._tz_text)
         if const.use_internet_for_location_check:
             " Initialize with default place based on IP"
@@ -237,7 +237,7 @@ class PanchaPakshiSastraWidget(QWidget):
                 elev = float(loc[4]) if len(loc) >= 5 else 0.0
                 self.place(loc[0],loc[1],loc[2],loc[3],elev)
                 self._elevation = elev
-        _show_button = QPushButton('Show')
+        _show_button = QPushButton(utils.resource_strings['show_chart_str'])
         _show_button.clicked.connect(self._calculate_results)
         h_layout.addWidget(_show_button)
         self.birth_bird_index = birth_bird_index if birth_bird_index is not None else 1
