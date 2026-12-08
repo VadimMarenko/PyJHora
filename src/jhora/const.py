@@ -235,7 +235,7 @@ mandocca_moon_at_kali = 90.0
 _planet_symbols=['ℒ','☉','☾','♂','☿','♃','♀','♄','☊','☋']
 _zodiac_symbols = ['\u2648', '\u2649', '\u264A', '\u264B', '\u264C', '\u264D', '\u264E', '\u264F', '\u2650', '\u2651', '\u2652', '\u2653']
 
-available_languages = {"English":'en','Tamil':'ta','Telugu':'te','Hindi':"hi",'Kannada':'ka',
+available_languages = {"Українська":'uk',"English":'en','Tamil':'ta','Telugu':'te','Hindi':"hi",'Kannada':'ka',
                        'Malayalam':'ml', 'Bengali':'bn', 'Marathi':'mr', 'Gujarathi':'gu', 
                        'Odiya':'or', 'Assamese':'as', 'Punjabi':'pa', 'Sanskrit':'sa', 'Urdu':'ur',
                        'Nepali':'ne', 'Santali':'sat', 'Konkani':'kok', 'Maithili':'mai', 'Bodo':'brx', 
@@ -247,7 +247,7 @@ reverse_languages = {v: k for k, v in available_languages.items()}
     The stored setting value is still the code ('en', 'ta', ...).
 """
 available_languages_native = {
-    'en': 'English', 'ta': 'தமிழ்', 'te': 'తెలుగు', 'hi': 'हिन्दी', 'ka': 'ಕನ್ನಡ',
+    'uk': 'Українська', 'en': 'English', 'ta': 'தமிழ்', 'te': 'తెలుగు', 'hi': 'हिन्दी', 'ka': 'ಕನ್ನಡ',
     'ml': 'മലയാളം', 'bn': 'বাংলা', 'mr': 'मराठी', 'gu': 'ગુજરાતી', 'or': 'ଓଡ଼ିଆ',
     'as': 'অসমীয়া', 'pa': 'ਪੰਜਾਬੀ', 'sa': 'संस्कृतम्', 'ur': 'اردو', 'ne': 'नेपाली',
     'sat': 'ᱥᱟᱱᱛᱟᱲᱤ', 'kok': 'कोंकणी', 'mai': 'मैथिली', 'brx': 'बड़ो', 'doi': 'डोगरी',

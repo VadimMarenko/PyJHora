@@ -86,7 +86,7 @@ def get_amsa_resources(language='en'):
         @return json strings from the resource file as dictionary 
     """
     import json
-    json_file = _lang_path + "amsa_rulers_"+language+'.json'
+    json_file = utils.language_json_path("amsa_rulers_", language)
     #print('opening json file',json_file)
     f = open(json_file,"r",encoding="utf-8")
     msgs = json.load(f)

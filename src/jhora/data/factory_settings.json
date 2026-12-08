@@ -8,6 +8,7 @@
     "order": 10,
     "visible": true,
     "choices": [
+      ["uk", "Українська"],
       ["en", "English"],
       ["ta", "Tamil"],
       ["te", "Telugu"],

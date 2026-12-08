@@ -30,7 +30,7 @@ def get_prediction_resources(language='en'):
         @param language: Two letter language code. en, hi, ka, ta, te
         @return json strings from the resource file as dictionary 
     """
-    json_file = _lang_path + const._DEFAULT_PREDICTION_JSON_FILE_PREFIX+language+'.json'
+    json_file = utils.language_json_path(const._DEFAULT_PREDICTION_JSON_FILE_PREFIX, language)
     f = open(json_file,"r",encoding="utf-8")
     msgs = json.load(f)
     f.close()

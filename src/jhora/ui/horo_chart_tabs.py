@@ -928,7 +928,7 @@ class ChartTabbed(QWidget):
         h_layout.addWidget(self._amsa_ruler_table5)
         v_layout.addLayout(h_layout)
         self._amsa_chart_combo.currentIndexChanged.connect(self._amsa_chart_selection_changed)
-        self.tabWidget.setTabText(tab_index,'amsa_ruler_str')
+        self.tabWidget.setTabText(tab_index,self.resources['amsa_ruler_str'])
         self.horo_tabs[_amsa_ruler_tab_start].setLayout(v_layout) 
         self._amsa_method_index=1
         self._amsa_varga_dict = {k:v for k,v in utils.get_varga_option_dict().items() if k in self._amsa_vargas}
@@ -1428,7 +1428,7 @@ class ChartTabbed(QWidget):
             dlg.exec()            
     def _init_dhasa_tab_widgets_new(self,tab_index):
         self.horo_tabs.append(QWidget())
-        self.tabWidget.addTab(self.horo_tabs[tab_index],'dhasa_bhukthi_str')
+        self.tabWidget.addTab(self.horo_tabs[tab_index],self.resources['dhasa_bhukthi_str'])
         self.tabCount += 1
         v_layout = QVBoxLayout()
         h_layout1 = QHBoxLayout()
@@ -1470,7 +1470,7 @@ class ChartTabbed(QWidget):
         self._enable_tab_wide_context_menu(page)
         #"""
         #self.horo_tabs[tab_index].setLayout(v_layout)
-        self.tabWidget.setTabText(tab_index,'dhasa_bhukthi_str')
+        self.tabWidget.setTabText(tab_index,self.resources['dhasa_bhukthi_str'])
     def _dhasa_type_selection_changed(self):
         sender = self.sender()
         

@@ -449,6 +449,20 @@ def set_language(language=None):
         
         get_resource_lists(language_list_file)
         resource_strings = get_resource_messages(language_message_file=language_message_file)
+def language_json_path(prefix, language=None):
+    """
+        Path to a language JSON resource, falling back to the English file.
+        @param prefix: file prefix, e.g. const._DEFAULT_YOGA_JSON_FILE_PREFIX
+        @param language: two letter code; None -> const._DEFAULT_LANGUAGE
+        @return: <prefix><language>.json if it exists, else <prefix>en.json
+        @note: long texts (yogas, doshas, predictions) are translated gradually,
+               so a missing <lang> file must not break the tab.
+    """
+    if language is None: language = const._DEFAULT_LANGUAGE
+    path = const._LANGUAGE_PATH + prefix + language + '.json'
+    if os.path.exists(path):
+        return path
+    return const._LANGUAGE_PATH + prefix + 'en.json'
 def _read_resource_messages_from_file(message_file):
     if not os.path.exists(message_file):
         print('Error: List Types File:'+message_file+' does not exist. Script aborted.')

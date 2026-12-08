@@ -56,7 +56,7 @@ def get_raja_yoga_resources(language='en'):
         @param language: Two letter language code. en, hi, ka, ta, te
         @return json strings from the resource file as dictionary 
     """
-    json_file = _lang_path + const._DEFAULT_RAJA_YOGA_JSON_FILE_PREFIX+language+'.json'
+    json_file = utils.language_json_path(const._DEFAULT_RAJA_YOGA_JSON_FILE_PREFIX, language)
     #print('opening json file',json_file)
     f = open(json_file,"r",encoding="utf-8")
     msgs = json.load(f)
