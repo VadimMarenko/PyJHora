@@ -32,6 +32,38 @@ FILES = {
     "dasha_predictions": "dasha_predictions",
 }
 
+# Підписи-КЛЮЧІ всередині JSON (не значення): у prediction_msgs це заголовки
+# розділів звіту, які показуються користувачу. Значення переводяться пакетами,
+# а ключі треба перейменувати окремо — інакше в українському звіті лишаються
+# англійські заголовки.
+HEADING_KEYS = {
+    "Mental Tendencies": "Розумові схильності",
+    "Physical Tendencies": "Фізичні особливості",
+    "General Tendencies": "Загальні схильності",
+    "Specific Characteristics": "Окремі риси",
+    "Mental Qualities": "Якості розуму",
+    "Physical Attributes": "Фізичні ознаки",
+    "General State of Health": "Загальний стан здоров'я",
+    "Education and Profession": "Освіта і професія",
+    "Wealth and Inheritance": "Багатство і спадок",
+    "Marriage and Married Life": "Шлюб і подружнє життя",
+    "Lucky Stone": "Щасливий камінь",
+    "Travel and Journeys": "Подорожі",
+}
+
+
+def rename_headings(obj, lang):
+    """Перейменовує ключі-підписи; порядок ключів зберігається."""
+    if lang != "uk":
+        return obj
+    if isinstance(obj, dict):
+        return {(HEADING_KEYS.get(k, k) if " " in str(k) else k): rename_headings(v, lang)
+                for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [rename_headings(v, lang) for v in obj]
+    return obj
+
+
 # порядок обходу листків, щоб сусідні за змістом рядки потрапляли в один пакет
 def leaves(obj, path=()):
     if isinstance(obj, str):
@@ -116,6 +148,7 @@ def cmd_merge(args):
                 _apply(en, path, uk)
                 cnt += 1
         if cnt:
+            en = rename_headings(en, lang)
             out = os.path.join(LANG_DIR, f"{name}_{lang}.json")
             json.dump(en, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             print(f"{name:20s} перекладено {cnt:>4d}/{len(items):>4d} -> {os.path.basename(out)}")
@@ -129,7 +162,7 @@ def cmd_verify(args):
     lang = args.lang
     ok = True
     for name in FILES:
-        en = load_en(name)
+        en = rename_headings(load_en(name), lang)
         p = os.path.join(LANG_DIR, f"{name}_{lang}.json")
         if not os.path.exists(p):
             print(f"{name:20s} НЕМА {os.path.basename(p)}")
