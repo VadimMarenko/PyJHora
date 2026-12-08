@@ -184,5 +184,6 @@ print([(h, round(l,2)) for h,l in drik.planets_in_raasi(jd, p)])"
 - Патчі вітаються окремим комітом; змінений upstream-файл — із маркером §5,
   змінений набір даних — з рядком у §4 цього файлу.
 - Історія upstream до V5.0.8.2 збережена в цьому ж репозиторії: гілка
-  `upstream-v5` + усі теги; додатково remote `upstream-mirror` на публічну
-  копію `varunagarwal-pro/PyJHora-Old`.
+  `upstream-v5` + усі теги; додатково remote `upstream` на публічну
+  копію `varunagarwal-pro/PyJHora-Old` (лише для fetch — це чужий
+  репозиторій).
