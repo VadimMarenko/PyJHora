@@ -2,7 +2,7 @@
   "language": {
     "label": "Language",
     "type": "choice",
-    "default": "en",
+    "default": "uk",
     "tab": "User",
     "section": "general",
     "order": 10,
