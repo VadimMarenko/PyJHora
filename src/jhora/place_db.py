@@ -54,8 +54,9 @@ _APOSTROPHES = str.maketrans("", "", "'\u2019\u02bc`\u00b4")
 def normalize_text(text: str) -> str:
     if not text:
         return ""
-    # Apostrophes are dropped, not spaced: "Кам'янське" must romanise to
-    # "kamianske", while the generic rule below would give "kam anske".
+    # Apostrophes must go before the generic rule turns them into spaces:
+    # "Кам'янське" -> "kamyanske" (the "y" comes from я -> ya), whereas leaving
+    # them in would give "kam anske" and match nothing.
     text = text.translate(_APOSTROPHES)
     # Cyrillic is romanised first: the shipped GeoNames files are Latin-only,
     # so "Вінниця" has to become "vinnytsya" before it can match anything.
@@ -88,6 +89,10 @@ _ROMAN_UA = {
     "ё": "e", "ы": "y", "э": "e", "ъ": "", "ѐ": "e",
 }
 _ROMAN_RU = dict(_ROMAN_UA, и="i", є="e", ї="i", й="i", ы="y", ё="e")
+# The official table (KMU 55) romanises я/ю/є as ia/iu/ie and й as i, so
+# "Вінниця" -> "vinnytsia" and "Кам'янське" -> "kamianske". GeoNames carries
+# both spellings, and people type both, so queries try this too.
+_ROMAN_UA_OFFICIAL = dict(_ROMAN_UA, я="ia", ю="iu", є="ie", ї="i", й="i")
 
 
 def _has_cyrillic(text) -> bool:
@@ -130,14 +135,16 @@ def _query_variants(query) -> list:
 
     add(raw)
     if _has_cyrillic(raw):
-        ru = _romanize(raw.lower(), _ROMAN_RU)
-        add(ru)
-        # "Винница" romanises to "vinnitsa" while GeoNames lists "Vinitsa",
-        # so the collapsed-double form is worth a try as well.
-        add(_collapse_doubles(ru))
+        for table in (_ROMAN_UA, _ROMAN_UA_OFFICIAL, _ROMAN_RU):
+            romanised = _romanize(raw.lower(), table)
+            add(romanised)
+            # "Винница" romanises to "vinnitsa" while GeoNames lists "Vinitsa",
+            # so the collapsed-double form is worth a try as well.
+            add(_collapse_doubles(romanised))
         parts = [p.strip() for p in raw.split(",") if p.strip()]
         if len(parts) > 1:
             add(parts[0])
+            add(_romanize(parts[0].lower(), _ROMAN_UA_OFFICIAL))
             add(_romanize(parts[0].lower(), _ROMAN_RU))
     return out
 
