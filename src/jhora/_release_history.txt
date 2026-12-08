@@ -1,3 +1,4 @@
+V5.0.8.3 - Ukrainian (uk) localisation: UI strings, festival names, all long-text JSON (yogas, dosha, predictions, dasha, amsa rulers); hard-coded English labels removed
 V5.0.8.2 - house/longevity fix and horo_chart_tabs/samya table bold fix
 V5.0.8.1 - chara dasa fixed in dhasa_selector
 V5.0.8 - 5.0.7/1.0.5 fixes. Paapa/Dosha Samyam added. See README.md
